@@ -1,30 +1,20 @@
 {
   "generated": [
     "wonderpath:lumy:ru",
-    "wonderpath:keeper:ru",
-    "wonderpath:keeper:en",
-    "wonderpath:keeper:uk"
+    "wonderpath:keeper:ru"
   ],
   "used": {
-    "wonderpath": 8
+    "wonderpath": 2
   },
-  "updated": "2026-12-10T23:15:34Z",
+  "updated": "2026-12-10T22:57:39Z",
   "history": {
     "wonderpath:lumy:ru": {
       "file": "out/wonderpath-lumy-ru-20261210-223933.mp4",
       "at": "2026-12-10T22:40:12Z"
     },
     "wonderpath:keeper:ru": {
-      "file": "out/wonderpath-keeper-ru-20261210-231315.mp4",
-      "at": "2026-12-10T23:13:52Z"
-    },
-    "wonderpath:keeper:en": {
-      "file": "out/wonderpath-keeper-en-20261210-231419.mp4",
-      "at": "2026-12-10T23:14:57Z"
-    },
-    "wonderpath:keeper:uk": {
-      "file": "out/wonderpath-keeper-uk-20261210-231457.mp4",
-      "at": "2026-12-10T23:15:34Z"
+      "file": "out/wonderpath-keeper-ru-20261210-225640.mp4",
+      "at": "2026-12-10T22:57:39Z"
     }
   }
 }
