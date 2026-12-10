@@ -14,6 +14,10 @@ on:
         description: "slug ресурса из resources.json (пусто — следующее по очереди)"
         type: string
         default: ""
+      task:
+        description: "ID задания (пусто — следующее по очереди)"
+        type: string
+        default: ""
       template:
         description: "Шаблон ролика"
         type: choice
@@ -41,10 +45,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Забрать репозиторий
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
@@ -68,6 +72,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           IN_LANG: ${{ inputs.lang }}
           IN_APP: ${{ inputs.app }}
+          IN_TASK: ${{ inputs.task }}
           IN_TEMPLATE: ${{ inputs.template }}
           IN_NO_TG: ${{ inputs.no_telegram }}
           IN_DRY: ${{ inputs.dry_run }}
@@ -75,6 +80,7 @@ jobs:
           set -euo pipefail
           args=(--lang "$IN_LANG" --template "$IN_TEMPLATE")
           if [ -n "$IN_APP" ]; then args+=(--app "$IN_APP"); fi
+          if [ -n "$IN_TASK" ]; then args+=(--task "$IN_TASK"); fi
           if [ "$IN_NO_TG" = "true" ]; then args+=(--no-telegram); fi
           if [ "$IN_DRY" = "true" ]; then args+=(--dry-run); fi
           echo "Команда: python3 promo_factory/make_short.py ${args[*]}"
@@ -82,14 +88,43 @@ jobs:
 
       - name: Сохранить готовые файлы
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: shorts-${{ inputs.lang }}-${{ github.run_number }}
           path: |
             promo_factory/out/*.mp4
             promo_factory/out/*.txt
-          if-no-files-found: warn
+          if-no-files-found: ignore
           retention-days: 7
+
+      - name: Что получилось
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "Файлы в promo_factory/out:"
+          ls -la promo_factory/out 2>/dev/null || echo "  (папки нет)"
+          {
+            echo "## Результат сборки"
+            echo ""
+            if compgen -G "promo_factory/out/*.mp4" > /dev/null; then
+              for f in promo_factory/out/*.mp4; do
+                size=$(du -h "$f" | cut -f1)
+                echo "- **$(basename "$f")** — $size"
+              done
+              echo ""
+              echo "Скачать: блок **Artifacts** в самом низу этой страницы."
+              echo ""
+              grep -h "ЗАГОЛОВОК" -A 2 promo_factory/out/*.txt 2>/dev/null | head -6 || true
+            elif [ "$IN_DRY" = "true" ]; then
+              echo "Пробный прогон (dry_run): видео не собиралось — это правильно."
+              echo ""
+              echo "Снимите галочку **dry_run**, чтобы получить ролик."
+            else
+              echo "Видео не собралось — смотрите лог шага «Сборка ролика»."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          IN_DRY: ${{ inputs.dry_run }}
 
       - name: Запомнить, что уже снято (state.json)
         if: always()
