@@ -1,0 +1,231 @@
+{
+  "slug": "wonderpath",
+  "engine": "missions",
+  "age": "4–9",
+  "accent": "#8b78d8",
+  "title": {
+    "ru": "Тропа Чудес",
+    "uk": "Стежка Див",
+    "en": "WonderPath"
+  },
+  "promo": {
+    "image": "media/wonderpath/scene-1.jpg",
+    "cta": {
+      "ru": "Три приключения по четыре главы — бесплатно. Ссылка в профиле!",
+      "uk": "Три пригоди по чотири розділи — безкоштовно. Посилання в профілі!",
+      "en": "Three adventures, four chapters each — free. Link in bio!"
+    },
+    "cta_voice": {
+      "ru": "Три приключения по четыре главы, бесплатно. Ссылка в профиле.",
+      "uk": "Три пригоди по чотири розділи, безкоштовно. Посилання в профілі.",
+      "en": "Three adventures, four chapters each, free. Link in bio."
+    }
+  },
+  "tasks": [
+    {
+      "id": "lumy",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-1.jpg",
+      "question": {
+        "ru": "Как зовут светлячка, который встречает героя в Лунной оранжерее?",
+        "uk": "Як звати світлячка, що зустрічає героя в Місячній оранжереї?",
+        "en": "What is the firefly's name in the Moonlit Greenhouse?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Светлячок Луми",
+            "uk": "Світлячок Лумі",
+            "en": "Lumi the firefly"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Лисёнок Тик",
+            "uk": "Лисеня Тік",
+            "en": "Tick the fox cub"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Дракончик Плюм",
+            "uk": "Дракончик Плюм",
+            "en": "Plume the little dragon"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Луми ведёт героя по оранжерее и помогает найти звёздное семечко.",
+        "uk": "Лумі веде героя оранжереєю й допомагає знайти зоряну насінину.",
+        "en": "Lumi guides the hero through the greenhouse and helps find the starlight seed."
+      }
+    },
+    {
+      "id": "keeper",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-2.jpg",
+      "question": {
+        "ru": "Кто хранит тайну лунных корней?",
+        "uk": "Хто береже таємницю місячного коріння?",
+        "en": "Who keeps the secret of the moon roots?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Мудрая сова Серебринка",
+            "uk": "Мудра сова Сріблинка",
+            "en": "Silverwing the wise owl"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Черепаха Хрона",
+            "uk": "Черепаха Хрона",
+            "en": "Chrona the tortoise"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Светлячок Луми",
+            "uk": "Світлячок Лумі",
+            "en": "Lumi the firefly"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Серебринка просыпается у старого дерева и ждёт заботливого выбора, а не приказа.",
+        "uk": "Сріблинка прокидається біля старого дерева й чекає турботливого вибору, а не наказу.",
+        "en": "Silverwing wakes by the ancient tree and waits for a caring choice, not a command."
+      }
+    },
+    {
+      "id": "chapters",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-3.jpg",
+      "question": {
+        "ru": "Сколько глав в каждом приключении Тропы Чудес?",
+        "uk": "Скільки розділів у кожній пригоді Стежки Див?",
+        "en": "How many chapters does each WonderPath adventure have?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Четыре",
+            "uk": "Чотири",
+            "en": "Four"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Две",
+            "uk": "Дві",
+            "en": "Two"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Десять",
+            "uk": "Десять",
+            "en": "Ten"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "В каждом приключении четыре главы, а всего готовых приключений три.",
+        "uk": "У кожній пригоді чотири розділи, а готових пригод — три.",
+        "en": "Each adventure has four chapters, and there are three adventures in total."
+      }
+    },
+    {
+      "id": "paths",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-4.jpg",
+      "question": {
+        "ru": "Какие три дорожки загораются на корнях?",
+        "uk": "Які три стежки спалахують на корінні?",
+        "en": "Which three paths light up on the roots?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Смелость, смекалка и доброта",
+            "uk": "Сміливість, кмітливість і доброта",
+            "en": "Courage, cleverness and kindness"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Быстрота, сила и хитрость",
+            "uk": "Швидкість, сила й хитрість",
+            "en": "Speed, strength and cunning"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Тишина, сон и покой",
+            "uk": "Тиша, сон і спокій",
+            "en": "Silence, sleep and calm"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Ребёнок сам выбирает, как поступить: смело, с умом или по-доброму.",
+        "uk": "Дитина сама обирає, як вчинити: сміливо, розумно чи по-доброму.",
+        "en": "The child chooses how to act: bravely, cleverly or kindly."
+      }
+    },
+    {
+      "id": "clockwood",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-3.jpg",
+      "question": {
+        "ru": "Кто живёт в башне старого дуба и ищет потерянные минутки?",
+        "uk": "Хто живе у вежі старого дуба й шукає загублені хвилинки?",
+        "en": "Who lives in the old oak tower and looks for lost minutes?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Черепаха Хрона",
+            "uk": "Черепаха Хрона",
+            "en": "Chrona the tortoise"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Дракончик Плюм",
+            "uk": "Дракончик Плюм",
+            "en": "Plume the little dragon"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Сова Серебринка",
+            "uk": "Сова Сріблинка",
+            "en": "Silverwing the owl"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Хрона носит часы на панцире и делится потерянной минуткой с тем, кто помог лесу.",
+        "uk": "Хрона носить годинник на панцирі й ділиться загубленою хвилинкою з тим, хто допоміг лісу.",
+        "en": "Chrona carries a clock on her shell and shares the lost minute with whoever helps the forest."
+      }
+    }
+  ]
+}

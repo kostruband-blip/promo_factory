@@ -1,0 +1,34 @@
+{
+  "option_letters": "ABC",
+  "label_question": "Question",
+  "label_answer": "Correct!",
+  "answer_intro": "The right answer",
+  "hooks": [
+    "A {age}-year-old answers in 5 seconds. Can you?",
+    "Test yourself in 5 seconds!",
+    "A question from «{title}». Got it on the first try?",
+    "Only careful players get it right away. Ready?"
+  ],
+  "promo_hooks": [
+    "Five seconds to see why this matters",
+    "Here is what «{title}» does — in fifteen seconds",
+    "The short version: «{title}»"
+  ],
+  "cta_kids": "All levels are free. Link in bio!",
+  "cta_adult": "Link in bio — opens right on your phone.",
+  "cta_voice_kids": "Open the game from the link in bio. All levels are free.",
+  "cta_voice_adult": "Link in bio, it opens right on your phone.",
+  "hashtags_kids": [
+    "#kidsactivities",
+    "#kidsgames",
+    "#learningthroughplay",
+    "#shorts",
+    "#toddlerfun"
+  ],
+  "hashtags_adult": [
+    "#shorts",
+    "#youtubeshorts",
+    "#contentcreator",
+    "#videocutting"
+  ]
+}

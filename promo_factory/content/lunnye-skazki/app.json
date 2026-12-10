@@ -1,0 +1,64 @@
+{
+  "slug": "lunnye-skazki",
+  "engine": "reader",
+  "age": "3–7",
+  "accent": "#5b6ee1",
+  "title": {
+    "ru": "Лунные сказки",
+    "uk": "Місячні казки",
+    "en": "Moon Tales"
+  },
+  "promo": {
+    "image": "media/lunnye-skazki/hero.png",
+    "hooks": {
+      "ru": "Двадцать сказок уже открыты — и одна про вашего ребёнка",
+      "uk": "Двадцять казок уже відкриті — і одна про вашу дитину",
+      "en": "Twenty tales ready to read — and one about your own child"
+    },
+    "cta": {
+      "ru": "Двадцать сказок открыты сразу. Ссылка в профиле!",
+      "uk": "Двадцять казок відкриті одразу. Посилання в профілі!",
+      "en": "Twenty tales open right away. Link in bio!"
+    },
+    "cta_voice": {
+      "ru": "Открывай сказки по ссылке в профиле.",
+      "uk": "Відкривай казки за посиланням у профілі.",
+      "en": "Open the tales from the link in bio."
+    },
+    "features": [
+      {
+        "text": {
+          "ru": "20 готовых сказок открываются сразу, без ожидания",
+          "uk": "20 готових казок відкриваються одразу, без очікування",
+          "en": "20 ready tales open instantly, no waiting"
+        },
+        "image": "media/lunnye-skazki/hero.png"
+      },
+      {
+        "text": {
+          "ru": "Можно попросить сказку про своего ребёнка",
+          "uk": "Можна попросити казку про свою дитину",
+          "en": "You can ask for a tale about your own child"
+        },
+        "image": "media/lunnye-skazki/shot-1.jpg"
+      },
+      {
+        "text": {
+          "ru": "К каждой сказке — своя иллюстрация",
+          "uk": "До кожної казки — своя ілюстрація",
+          "en": "Every tale comes with its own illustration"
+        },
+        "image": "media/lunnye-skazki/shot-2.jpg"
+      },
+      {
+        "text": {
+          "ru": "Читать удобно с телефона, планшета или ноутбука",
+          "uk": "Читати зручно з телефона, планшета або ноутбука",
+          "en": "Comfortable to read on a phone, tablet or laptop"
+        },
+        "image": "media/lunnye-skazki/shot-3.jpg"
+      }
+    ]
+  },
+  "tasks": []
+}
