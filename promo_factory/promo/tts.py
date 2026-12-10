@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import asyncio
+import random
 import re
 import subprocess
+import time
 from pathlib import Path
 
 from . import config
@@ -77,33 +79,55 @@ async def _edge_stream(text: str, voice: str, out_mp3: Path) -> list[tuple[str, 
 
 
 def synthesize(text: str, lang: str, out_mp3: Path, voice_index: int = 0,
-               allow_fallback: bool = False) -> dict:
-    """Озвучивает текст. Возвращает длительность и тайминги слов (для субтитров)."""
+               allow_fallback: bool = False, attempts: int | None = None) -> dict:
+    """Озвучивает текст, повторяя попытку при обрыве связи и меняя голос.
+
+    Сервис Microsoft иногда рвёт соединение (код 1006) — особенно с адресов
+    GitHub-раннеров. Поэтому: несколько попыток, паузы, смена голоса.
+    """
     text = text.strip()
     voices = config.VOICES.get(lang) or config.VOICES[config.DEFAULT_LANG]
-    voice = voices[min(voice_index, len(voices) - 1)]
+    tries = max(1, int(attempts if attempts is not None else config.TTS_ATTEMPTS))
 
     if not text:
         _silence(out_mp3, 1.0)
-        return {"path": out_mp3, "duration": 1.0, "words": [], "fallback": True, "voice": voice}
+        return {"path": out_mp3, "duration": 1.0, "words": [], "fallback": True,
+                "voice": voices[0], "attempts": 0}
 
-    try:
-        words = asyncio.run(_edge_stream(text, voice, out_mp3))
-        duration = probe_duration(out_mp3)
-        if duration <= 0.2:
-            raise RuntimeError("пустая длительность")
-        if not words:
-            words = _even_words(text, duration)
-        return {"path": out_mp3, "duration": duration, "words": words,
-                "fallback": False, "voice": voice}
-    except Exception as exc:
-        if not allow_fallback:
-            raise RuntimeError(
-                "Озвучка не получилась: " + str(exc) + "\n"
-                "Проверьте интернет до серверов Microsoft или запустите с "
-                "--tts-fallback (соберётся без голоса, для проверки картинки и монтажа)."
-            ) from exc
+    last_error: Exception | None = None
+    for attempt in range(tries):
+        voice = voices[(voice_index + attempt) % len(voices)]
+        try:
+            words = asyncio.run(_edge_stream(text, voice, out_mp3))
+            duration = probe_duration(out_mp3)
+            if duration <= 0.2:
+                raise RuntimeError("пустая длительность")
+            if not words:
+                words = _even_words(text, duration)
+            return {"path": out_mp3, "duration": duration, "words": words,
+                    "fallback": False, "voice": voice, "attempts": attempt + 1}
+        except Exception as exc:
+            last_error = exc
+            if attempt < tries - 1:
+                delay = config.TTS_RETRY_DELAYS[min(attempt, len(config.TTS_RETRY_DELAYS) - 1)]
+                delay += random.uniform(0, 1.5)
+                print(f"   озвучка: попытка {attempt + 1} не удалась ({type(exc).__name__}), "
+                      f"жду {delay:.1f} с и пробую голосом {voices[(voice_index + attempt + 1) % len(voices)]}")
+                time.sleep(delay)
+
+    message = (
+        f"Сервис озвучки Microsoft не ответил после {tries} попыток. "
+        f"Последняя ошибка: {last_error}\n"
+        "Обычно это временное ограничение по IP (адреса GitHub-раннеров общие). "
+        "Что можно сделать: запустить позже, выбрать другой голос (--voice 1) "
+        "или собрать без голоса (--tts-fallback)."
+    )
+    if not allow_fallback:
+        raise RuntimeError(message) from last_error
+    if True:
+        print("   ! озвучка недоступна — этот кадр пойдёт без голоса")
         duration = _estimate_duration(text, lang)
         _silence(out_mp3, duration)
         return {"path": out_mp3, "duration": duration,
-                "words": _even_words(text, duration), "fallback": True, "voice": voice}
+                "words": _even_words(text, duration), "fallback": True,
+                "voice": voices[voice_index % len(voices)], "attempts": tries}

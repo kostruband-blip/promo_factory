@@ -1,5 +1,15 @@
 {
-  "generated": [],
-  "used": {},
-  "updated": null
+  "generated": [
+    "wonderpath:lumy:ru"
+  ],
+  "used": {
+    "wonderpath": 1
+  },
+  "updated": "2026-12-10T22:40:12Z",
+  "history": {
+    "wonderpath:lumy:ru": {
+      "file": "out/wonderpath-lumy-ru-20261210-223933.mp4",
+      "at": "2026-12-10T22:40:12Z"
+    }
+  }
 }
