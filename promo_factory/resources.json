@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "updated": "2026-12-10",
+  "default_lang": "ru",
+  "langs": [
+    "ru",
+    "uk",
+    "en"
+  ],
+  "resources": [
+    {
+      "slug": "youtube-scheduler",
+      "type": "service",
+      "enabled": true,
+      "status": "awaiting_access",
+      "priority": 1,
+      "repo": "kostruband-blip/youtube-scheduler",
+      "path": ".",
+      "title": {
+        "ru": "YouTube Scheduler — комбайн публикаций",
+        "uk": "YouTube Scheduler — комбайн публікацій",
+        "en": "YouTube Scheduler — publishing combine"
+      },
+      "link": null,
+      "public_privacy": "https://github.com/kostruband-blip/privacy",
+      "langs": [
+        "ru",
+        "uk",
+        "en"
+      ],
+      "audience": {
+        "ru": "авторы, которые ведут YouTube, Shorts, TikTok и Telegram",
+        "uk": "автори, які ведуть YouTube, Shorts, TikTok і Telegram",
+        "en": "creators running YouTube, Shorts, TikTok and Telegram"
+      },
+      "age": null,
+      "accent": "#ff3b30",
+      "template": "app_promo",
+      "content": "content/youtube-scheduler/app.json",
+      "media": "media/youtube-scheduler",
+      "features": [
+        {
+          "ru": "Берёт готовое видео из Google Диска",
+          "uk": "Бере готове відео з Google Диска",
+          "en": "Takes the finished video from Google Drive"
+        },
+        {
+          "ru": "Выставляет его на YouTube и режет из него Shorts",
+          "uk": "Виставляє його на YouTube і нарізає з нього Shorts",
+          "en": "Publishes it to YouTube and cuts Shorts from it"
+        },
+        {
+          "ru": "Готовит посты для TikTok, Facebook и Telegram",
+          "uk": "Готує пости для TikTok, Facebook і Telegram",
+          "en": "Prepares posts for TikTok, Facebook and Telegram"
+        }
+      ],
+      "hashtags_extra": [],
+      "note_ru": "Репозиторий закрыт для агента (403). Нужно: 1) доступ к репозиторию или 2–4 скриншота; 2) на какую ссылку вести в последнем кадре (сайт, бот, профиль). В политике конфиденциальности он описан как личный инструмент владельца — если он пока только ваш, в роликах не обещаем регистрацию и тарифы."
+    },
+    {
+      "slug": "wonderpath",
+      "type": "app",
+      "enabled": true,
+      "status": "ready",
+      "repo": "kostruband-blip/Skazki",
+      "path": "wonderpath",
+      "title": {
+        "ru": "Тропа Чудес",
+        "uk": "Стежка Див",
+        "en": "WonderPath"
+      },
+      "link": "https://wonderpath-quest.vercel.app",
+      "langs": [
+        "ru",
+        "uk",
+        "en"
+      ],
+      "audience": {
+        "ru": "дети 4–9 лет и их родители",
+        "uk": "діти 4–9 років та їхні батьки",
+        "en": "kids 4–9 and their parents"
+      },
+      "age": "4–9",
+      "accent": "#8b78d8",
+      "template": "quiz_short",
+      "content": "content/wonderpath/app.json",
+      "media": "media/wonderpath",
+      "features": [
+        {
+          "ru": "Книга-игра: три приключения по четыре главы",
+          "uk": "Книга-гра: три пригоди по чотири розділи",
+          "en": "A story game: three adventures, four chapters each"
+        },
+        {
+          "ru": "Ребёнок сам выбирает смелость, смекалку или доброту",
+          "uk": "Дитина сама обирає сміливість, кмітливість чи доброту",
+          "en": "Your child chooses courage, cleverness or kindness"
+        },
+        {
+          "ru": "Трофеи и грамоты за пройденный путь",
+          "uk": "Трофеї та грамоти за пройдений шлях",
+          "en": "Trophies and certs for the journey"
+        }
+      ],
+      "hashtags_extra": []
+    },
+    {
+      "slug": "little-quest-hero",
+      "type": "app",
+      "enabled": true,
+      "status": "ready",
+      "repo": "kostruband-blip/Skazki",
+      "path": "questkids",
+      "title": {
+        "ru": "Маленький Герой",
+        "uk": "Маленький Герой",
+        "en": "Little Quest Hero"
+      },
+      "link": "https://little-quest-hero.vercel.app",
+      "langs": [
+        "ru",
+        "uk",
+        "en"
+      ],
+      "audience": {
+        "ru": "дети 5–9 лет и их родители",
+        "uk": "діти 5–9 років та їхні батьки",
+        "en": "kids 5–9 and their parents"
+      },
+      "age": "5–9",
+      "accent": "#4aa96c",
+      "template": "quiz_short",
+      "content": "content/little-quest-hero/app.json",
+      "media": "media/little-quest-hero",
+      "features": [
+        {
+          "ru": "Карта привычек: утренние дела превращаются в квест",
+          "uk": "Карта звичок: ранкові справи стають квестом",
+          "en": "A habit map that turns morning chores into a quest"
+        },
+        {
+          "ru": "Альбом, магазин наград и родительские настройки",
+          "uk": "Альбом, крамниця нагород і батьківські налаштування",
+          "en": "Album, reward shop and parent settings"
+        },
+        {
+          "ru": "Добрые задания без ругани и штрафов",
+          "uk": "Добрі завдання без свари та штрафів",
+          "en": "Kind tasks, no scolding and no penalties"
+        }
+      ],
+      "hashtags_extra": []
+    },
+    {
+      "slug": "lunnye-skazki",
+      "type": "app",
+      "enabled": true,
+      "status": "ready",
+      "repo": "kostruband-blip/Skazki",
+      "path": "web",
+      "title": {
+        "ru": "Лунные сказки",
+        "uk": "Місячні казки",
+        "en": "Moon Tales"
+      },
+      "link": "https://lunnye-skazki.vercel.app",
+      "langs": [
+        "ru",
+        "uk",
+        "en"
+      ],
+      "audience": {
+        "ru": "родители детей 3–7 лет",
+        "uk": "батьки дітей 3–7 років",
+        "en": "parents of kids 3–7"
+      },
+      "age": "3–7",
+      "accent": "#5b6ee1",
+      "template": "app_promo",
+      "content": "content/lunnye-skazki/app.json",
+      "media": "media/lunnye-skazki",
+      "features": [
+        {
+          "ru": "20 готовых сказок — открываются сразу, без ожидания",
+          "uk": "20 готових казок — відкриваються одразу, без очікування",
+          "en": "20 ready-made tales that open instantly"
+        },
+        {
+          "ru": "Можно попросить сказку про своего ребёнка",
+          "uk": "Можна попросити казку про свою дитину",
+          "en": "You can ask for a tale about your own child"
+        },
+        {
+          "ru": "Иллюстрация к каждой сказке",
+          "uk": "Ілюстрація до кожної казки",
+          "en": "An illustration for every tale"
+        }
+      ],
+      "hashtags_extra": []
+    },
+    {
+      "slug": "sonny-shepot",
+      "type": "app",
+      "enabled": true,
+      "status": "draft",
+      "repo": "kostruband-blip/Skazki",
+      "path": "lullaby",
+      "title": {
+        "ru": "Сонный Шёпот",
+        "uk": "Сонний Шепіт",
+        "en": "Sleepy Whisper"
+      },
+      "link": "https://sonny-shepot.vercel.app",
+      "langs": [
+        "ru",
+        "uk",
+        "en"
+      ],
+      "audience": {
+        "ru": "родители детей 2–7 лет",
+        "uk": "батьки дітей 2–7 років",
+        "en": "parents of kids 2–7"
+      },
+      "age": "2–7",
+      "accent": "#2f3b6e",
+      "template": "app_promo",
+      "content": "content/sonny-shepot/app.json",
+      "media": "media/sonny-shepot",
+      "features": [
+        {
+          "ru": "Персональные вечерние аудиосказки",
+          "uk": "Персональні вечірні аудіоказки",
+          "en": "Personal bedtime audio tales"
+        },
+        {
+          "ru": "Спокойный голос и тихая музыка",
+          "uk": "Спокійний голос і тиха музика",
+          "en": "A calm voice and quiet music"
+        },
+        {
+          "ru": "Серии про лесных героев: медвежонок, зайчик, лисёнок",
+          "uk": "Серії про лісових героїв: ведмедик, зайчик, лисеня",
+          "en": "Series with forest friends: bear, bunny, fox"
+        }
+      ],
+      "hashtags_extra": [],
+      "note_ru": "Не обещать в текстах лечение или гарантированный сон — в README приложения прямое предупреждение."
+    },
+    {
+      "slug": "koshorts-bot",
+      "type": "app",
+      "enabled": true,
+      "status": "ready",
+      "repo": "kostruband-blip/koshorts",
+      "path": ".",
+      "title": {
+        "ru": "KoShorts — бот для нарезки Shorts",
+        "uk": "KoShorts — бот для нарізки Shorts",
+        "en": "KoShorts — Shorts cutting bot"
+      },
+      "link": "https://t.me/remtex_shorts_ai_bot",
+      "site": "https://koshorts.vercel.app",
+      "langs": [
+        "ru",
+        "uk",
+        "en"
+      ],
+      "audience": {
+        "ru": "авторы YouTube-каналов",
+        "uk": "автори YouTube-каналів",
+        "en": "YouTube creators"
+      },
+      "age": null,
+      "accent": "#ff5c35",
+      "template": "app_promo",
+      "content": "content/koshorts-bot/app.json",
+      "media": "media/koshorts-bot",
+      "features": [
+        {
+          "ru": "Скидываете ссылку боту — получаете готовые вертикальные клипы",
+          "uk": "Надсилаєте посилання боту — отримуєте готові вертикальні кліпи",
+          "en": "Send a link to the bot, get ready vertical clips"
+        },
+        {
+          "ru": "Нарезка по законченным мыслям с сильным хуком",
+          "uk": "Нарізка за завершеними думками з сильним хук-моментом",
+          "en": "Cuts on complete thoughts with a strong hook"
+        },
+        {
+          "ru": "Пословные субтитры в 4 стилях",
+          "uk": "Послівні субтитри в 4 стилях",
+          "en": "Word-by-word captions in 4 styles"
+        }
+      ],
+      "hashtags_extra": [
+        "#shorts",
+        "#ютубшортс"
+      ],
+      "note_ru": "Веб-приложение koshorts.vercel.app пересылает в Telegram-бота — это отдельный продукт, не комбайн. CTA ведёт на сайт + t.me."
+    },
+    {
+      "slug": "niche-radar",
+      "type": "app",
+      "enabled": true,
+      "status": "ready",
+      "repo": "kostruband-blip/creator-studio-ai",
+      "path": ".",
+      "title": {
+        "ru": "NicheRadar",
+        "uk": "NicheRadar",
+        "en": "NicheRadar"
+      },
+      "link": "https://creator-studio-ai-psi.vercel.app",
+      "langs": [
+        "en",
+        "ru",
+        "uk"
+      ],
+      "audience": {
+        "ru": "авторы YouTube-каналов",
+        "uk": "автори YouTube-каналів",
+        "en": "YouTube creators"
+      },
+      "age": null,
+      "accent": "#7c5cff",
+      "template": "app_promo",
+      "content": "content/niche-radar/app.json",
+      "media": "media/niche-radar",
+      "features": [
+        {
+          "ru": "Показывает нишу канала и топ-5 конкурентов",
+          "uk": "Показує нішу каналу й топ-5 конкурентів",
+          "en": "Shows your channel niche and Top 5 competitors"
+        },
+        {
+          "ru": "Десять идей роликов с высоким шансом зайти",
+          "uk": "Десять ідей роликів із високим шансом зайти",
+          "en": "Ten video ideas with a strong chance to land"
+        },
+        {
+          "ru": "Мастер обложек 1280×720 и шести заголовков",
+          "uk": "Майстер обкладинок 1280×720 і шести заголовків",
+          "en": "A lab for 1280×720 thumbnails and six titles"
+        }
+      ],
+      "hashtags_extra": [],
+      "note_ru": "Включён: аудитория не детская, слово AI в названии допустимо. На кадрах пишем «NicheRadar»."
+    },
+    {
+      "slug": "creator-directory",
+      "type": "catalog",
+      "enabled": true,
+      "status": "ready",
+      "repo": "kostruband-blip/creator-directory",
+      "path": ".",
+      "title": {
+        "ru": "CreatorDirectory",
+        "uk": "CreatorDirectory",
+        "en": "CreatorDirectory"
+      },
+      "link": "https://creator-directory-chi.vercel.app",
+      "langs": [
+        "en",
+        "ru",
+        "uk"
+      ],
+      "audience": null,
+      "age": null,
+      "accent": "#2563eb",
+      "template": "app_promo",
+      "content": "content/creator-directory/app.json",
+      "media": "media/creator-directory",
+      "features": [],
+      "hashtags_extra": []
+    },
+    {
+      "slug": "contentfactory-hub",
+      "type": "catalog",
+      "enabled": true,
+      "status": "ready",
+      "repo": "kostruband-blip/creator-directory",
+      "path": "contentfactory-hub",
+      "title": {
+        "ru": "ContentFactory Hub",
+        "uk": "ContentFactory Hub",
+        "en": "ContentFactory Hub"
+      },
+      "link": "https://contentfactoryhub.vercel.app",
+      "langs": [
+        "en",
+        "ru",
+        "uk"
+      ],
+      "audience": {
+        "ru": "авторы и небольшие студии",
+        "uk": "автори та невеликі студії",
+        "en": "creators and small studios"
+      },
+      "age": null,
+      "accent": "#0ea5a4",
+      "template": "app_promo",
+      "content": "content/contentfactory-hub/app.json",
+      "media": "media/contentfactory-hub",
+      "features": [],
+      "hashtags_extra": []
+    },
+    {
+      "slug": "talenook",
+      "type": "catalog",
+      "enabled": true,
+      "status": "ready",
+      "repo": "kostruband-blip/creator-directory",
+      "path": "kids-directory",
+      "title": {
+        "ru": "TaleNook",
+        "uk": "TaleNook",
+        "en": "TaleNook"
+      },
+      "link": "https://talenook.vercel.app",
+      "langs": [
+        "en",
+        "ru",
+        "uk"
+      ],
+      "audience": {
+        "ru": "родители детей 3–10 лет",
+        "uk": "батьки дітей 3–10 років",
+        "en": "parents of kids 3–10"
+      },
+      "age": "3–10",
+      "accent": "#f59e0b",
+      "template": "app_promo",
+      "content": "content/talenook/app.json",
+      "media": "media/talenook",
+      "features": [],
+      "hashtags_extra": []
+    },
+    {
+      "slug": "kiddolearn-online",
+      "type": "catalog",
+      "enabled": true,
+      "status": "ready",
+      "repo": "kostruband-blip/creator-directory",
+      "path": "kids-online-classes",
+      "title": {
+        "ru": "KiddoLearn Online",
+        "uk": "KiddoLearn Online",
+        "en": "KiddoLearn Online"
+      },
+      "link": "https://kiddolearn-online.vercel.app",
+      "langs": [
+        "en",
+        "ru",
+        "uk"
+      ],
+      "audience": {
+        "ru": "родители детей 5–12 лет",
+        "uk": "батьки дітей 5–12 років",
+        "en": "parents of kids 5–12"
+      },
+      "age": "5–12",
+      "accent": "#22c55e",
+      "template": "app_promo",
+      "content": "content/kiddolearn-online/app.json",
+      "media": "media/kiddolearn-online",
+      "features": [],
+      "hashtags_extra": []
+    },
+    {
+      "slug": "wedwonders",
+      "type": "catalog",
+      "enabled": true,
+      "status": "draft",
+      "repo": "kostruband-blip/creator-directory",
+      "path": "wedding-directory",
+      "title": {
+        "ru": "WedWonders",
+        "uk": "WedWonders",
+        "en": "WedWonders"
+      },
+      "link": "https://wedwonders.vercel.app",
+      "langs": [
+        "en",
+        "ru",
+        "uk"
+      ],
+      "audience": {
+        "ru": "пары, которые готовят свадьбу",
+        "uk": "пари, які готують весілля",
+        "en": "couples planning a wedding"
+      },
+      "age": null,
+      "accent": "#e11d48",
+      "template": "app_promo",
+      "content": "content/wedwonders/app.json",
+      "media": "media/wedwonders",
+      "features": [],
+      "hashtags_extra": [],
+      "note_ru": "Каталог (не детский продукт). Выключен по умолчанию: включаем отдельным свадебным потоком, если скажете."
+    }
+  ],
+  "order_note": "Сначала главный продукт (youtube-scheduler), затем детские приложения, затем бот KoShorts и NicheRadar, затем каталоги.",
+  "note_catalogs": "Каталоги включены владельцем 10.12. Для каждого нужен app.json с 3-5 фишками; беру из данных каталога."
+}

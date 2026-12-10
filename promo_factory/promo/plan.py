@@ -1,0 +1,166 @@
+"""Сценарий ролика: какие кадры, какие тексты, что читает голос."""
+from __future__ import annotations
+
+import json
+import random
+from pathlib import Path
+
+from . import config, content, fonts
+
+
+def templates(lang: str) -> dict:
+    path = config.TEMPLATES_DIR / f"{lang}.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data.setdefault("option_letters", "АБВ")
+    data.setdefault("label_question", "Вопрос")
+    data.setdefault("label_answer", "Правильный ответ")
+    data.setdefault("hooks", [])
+    data.setdefault("cta", "Ссылка в профиле!")
+    data.setdefault("hashtags", [])
+    return data
+
+
+def _hook_text(res: dict, cnt: dict, lang: str, tpl: dict, seed: str,
+               key: str = "hooks") -> str:
+    hooks = (cnt.get("promo") or {}).get("hooks") or {}
+    own = content.pick_lang(hooks, lang)
+    if isinstance(hooks, dict) and own:
+        return fonts.clean_text(own)
+    options = tpl.get(key) or tpl.get("hooks") or ["Проверь себя за 5 секунд!"]
+    rnd = random.Random(seed)
+    text = rnd.choice(options)
+    age = res.get("age") or ""
+    return fonts.clean_text(text.replace("{age}", str(age)).replace("{title}", res.get("title", {}).get(lang, "")))
+
+
+def cta_text(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
+    own = content.pick_lang((cnt.get("promo") or {}).get("cta"), lang)
+    if own:
+        return fonts.clean_text(own)
+    key = "cta_kids" if res.get("age") else "cta_adult"
+    return fonts.clean_text(tpl.get(key) or tpl.get("cta") or "Ссылка в профиле!")
+
+
+def cta_voice(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
+    own = content.pick_lang((cnt.get("promo") or {}).get("cta_voice"), lang)
+    if own:
+        return fonts.clean_text(own)
+    key = "cta_voice_kids" if res.get("age") else "cta_voice_adult"
+    return fonts.clean_text(tpl.get(key) or tpl.get("cta_voice") or "")
+
+
+def build_quiz_plan(res: dict, cnt: dict, task: dict, lang: str) -> list[dict]:
+    tpl = templates(lang)
+    letters = tpl["option_letters"]
+    seed = f"{res['slug']}:{task.get('id')}:{lang}"
+
+    options = []
+    for i, opt in enumerate(task.get("options", [])):
+        options.append({
+            "text": fonts.clean_text(content.pick_lang(opt.get("text"), lang)),
+            "correct": bool(opt.get("correct")),
+            "letter": letters[i] if i < len(letters) else str(i + 1),
+        })
+
+    correct_index = next((i for i, o in enumerate(options) if o["correct"]), 0)
+    correct_text = options[correct_index]["text"] if options else ""
+
+    return [
+        {
+            "kind": "hook",
+            "image": content.media_path(task.get("image")) or content.media_path((cnt.get("promo") or {}).get("image")),
+            "title": _hook_text(res, cnt, lang, tpl, seed),
+            "voice": _hook_text(res, cnt, lang, tpl, seed),
+        },
+        {
+            "kind": "question",
+            "image": content.media_path(task.get("image")),
+            "label": tpl["label_question"],
+            "title": fonts.clean_text(content.pick_lang(task.get("question"), lang)),
+            "options": options,
+            "timer": True,
+            "voice": fonts.clean_text(content.pick_lang(task.get("voice_question") or task.get("question"), lang)),
+        },
+        {
+            "kind": "answer",
+            "image": content.media_path(task.get("image")),
+            "label": tpl["label_answer"],
+            "title": "",
+            "options": [dict(o, state="correct" if o["correct"] else "muted") for o in options],
+            "explain": fonts.clean_text(content.pick_lang(task.get("explain"), lang)),
+            "voice": fonts.clean_text(
+                f"{correct_text}. " + content.pick_lang(task.get("explain"), lang)
+            ),
+        },
+        {
+            "kind": "cta",
+            "title": cta_text(res, cnt, tpl, lang),
+            "voice": cta_voice(res, cnt, tpl, lang),
+            "cta": True,
+        },
+    ]
+
+
+def build_promo_plan(res: dict, cnt: dict, lang: str) -> list[dict]:
+    tpl = templates(lang)
+    promo = cnt.get("promo") or {}
+    seed = f"{res['slug']}:promo:{lang}"
+
+    features = []
+    for feat in promo.get("features", [])[:4]:
+        text = fonts.clean_text(content.pick_lang(feat.get("text"), lang))
+        if not text:
+            continue
+        features.append({
+            "kind": "feature",
+            "image": content.media_path(feat.get("image")) or content.media_path(promo.get("image")),
+            "title": text,
+            "voice": content.pick_lang(feat.get("voice"), lang) or text,
+        })
+
+    if not features:
+        raise content.ContentError(
+            f"Для промо-ролика ресурса «{res['slug']}» нет блока promo.features — "
+            "добавьте 3–4 фишки с картинками."
+        )
+
+    scenes = [{
+        "kind": "hook",
+        "image": content.media_path(promo.get("image")) or content.media_path(features[0].get("image")),
+        "title": _hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"),
+        "voice": _hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"),
+    }]
+    for i, feat in enumerate(features):
+        feat["index"] = i
+        feat["total"] = len(features)
+        scenes.append(feat)
+    scenes.append({
+        "kind": "cta",
+        "title": cta_text(res, cnt, tpl, lang),
+        "voice": cta_voice(res, cnt, tpl, lang),
+        "cta": True,
+    })
+    return scenes
+
+
+def build(res: dict, cnt: dict, template: str, task: dict | None, lang: str) -> list[dict]:
+    if template == "quiz_short":
+        if task is None:
+            raise content.ContentError(
+                f"У ресурса «{res['slug']}» нет заданий для викторины — "
+                "переключитесь на шаблон app_promo (--template app_promo)."
+            )
+        return build_quiz_plan(res, cnt, task, lang)
+    return build_promo_plan(res, cnt, lang)
+
+
+def ctx_for(res: dict, lang: str) -> dict:
+    tpl = templates(lang)
+    return {
+        "title": content.pick_lang(res.get("title"), lang),
+        "age": res.get("age"),
+        "link": res.get("link") or res.get("site") or "",
+        "accent": res.get("accent"),
+        "option_letters": tpl["option_letters"],
+        "lang": lang,
+    }
