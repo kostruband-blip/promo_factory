@@ -97,6 +97,35 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      - name: Что получилось
+        if: always()
+        run: |
+          set -euo pipefail
+          echo "Файлы в promo_factory/out:"
+          ls -la promo_factory/out 2>/dev/null || echo "  (папки нет)"
+          {
+            echo "## Результат сборки"
+            echo ""
+            if compgen -G "promo_factory/out/*.mp4" > /dev/null; then
+              for f in promo_factory/out/*.mp4; do
+                size=$(du -h "$f" | cut -f1)
+                echo "- **$(basename "$f")** — $size"
+              done
+              echo ""
+              echo "Скачать: блок **Artifacts** в самом низу этой страницы."
+              echo ""
+              grep -h "ЗАГОЛОВОК" -A 2 promo_factory/out/*.txt 2>/dev/null | head -6 || true
+            elif [ "$IN_DRY" = "true" ]; then
+              echo "Пробный прогон (dry_run): видео не собиралось — это правильно."
+              echo ""
+              echo "Снимите галочку **dry_run**, чтобы получить ролик."
+            else
+              echo "Видео не собралось — смотрите лог шага «Сборка ролика»."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          IN_DRY: ${{ inputs.dry_run }}
+
       - name: Запомнить, что уже снято (state.json)
         if: always()
         run: |
