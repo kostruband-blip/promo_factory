@@ -33,6 +33,18 @@ def _hook_text(res: dict, cnt: dict, lang: str, tpl: dict, seed: str,
     return fonts.clean_text(text.replace("{age}", str(age)).replace("{title}", res.get("title", {}).get(lang, "")))
 
 
+def _hook_note(cnt: dict, tpl: dict, lang: str) -> str:
+    """Вторая строка хука — короткое пояснение, для кого и что за challenge."""
+    own = content.pick_lang((cnt.get("promo") or {}).get("hook_note") or {}, lang)
+    if own:
+        return fonts.clean_text(own)
+    return fonts.clean_text(tpl.get("hook_note") or "")
+
+
+def _hook_voice(title: str, note: str) -> str:
+    return fonts.clean_text(f"{title}. {note}." if note else title)
+
+
 def cta_text(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
     own = content.pick_lang((cnt.get("promo") or {}).get("cta"), lang)
     if own:
@@ -70,7 +82,8 @@ def build_quiz_plan(res: dict, cnt: dict, task: dict, lang: str) -> list[dict]:
             "kind": "hook",
             "image": content.media_path(task.get("image")) or content.media_path((cnt.get("promo") or {}).get("image")),
             "title": _hook_text(res, cnt, lang, tpl, seed),
-            "voice": _hook_text(res, cnt, lang, tpl, seed),
+            "note": _hook_note(cnt, tpl, lang),
+            "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed), _hook_note(cnt, tpl, lang)),
         },
         {
             "kind": "question",
@@ -128,7 +141,8 @@ def build_promo_plan(res: dict, cnt: dict, lang: str) -> list[dict]:
         "kind": "hook",
         "image": content.media_path(promo.get("image")) or content.media_path(features[0].get("image")),
         "title": _hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"),
-        "voice": _hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"),
+        "note": _hook_note(cnt, tpl, lang),
+        "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"), _hook_note(cnt, tpl, lang)),
     }]
     for i, feat in enumerate(features):
         feat["index"] = i
@@ -159,6 +173,7 @@ def ctx_for(res: dict, lang: str) -> dict:
     return {
         "title": content.pick_lang(res.get("title"), lang),
         "age": res.get("age"),
+        "age_line": (tpl.get("age_line") or "{age}").replace("{age}", str(res.get("age") or "")),
         "link": res.get("link") or res.get("site") or "",
         "accent": res.get("accent"),
         "option_letters": tpl["option_letters"],

@@ -21,9 +21,14 @@
       "en": "All chapters are free. Link in bio."
     },
     "hooks": {
-      "ru": "Ответишь за пять секунд?",
-      "uk": "Відповіси за п'ять секунд?",
-      "en": "Can you answer in five seconds?"
+      "ru": "Загадка для детей",
+      "uk": "Загадка для дітей",
+      "en": "A riddle for kids"
+    },
+    "hook_note": {
+      "ru": "Пять секунд на ответ",
+      "uk": "П'ять секунд на відповідь",
+      "en": "Five seconds to answer"
     }
   },
   "tasks": [
@@ -34,7 +39,7 @@
       "question": {
         "ru": "Как зовут светлячка из Лунной оранжереи?",
         "uk": "Як звати світлячка з Місячної оранжереї?",
-        "en": "What is the firefly's name in the Greenhouse?"
+        "en": "What is the firefly's name?"
       },
       "options": [
         {
@@ -63,9 +68,9 @@
         }
       ],
       "explain": {
-        "ru": "Он помогает найти звёздное семечко.",
-        "uk": "Він допомагає знайти зоряну насінину.",
-        "en": "He helps find the starlight seed."
+        "ru": "Он ищет звёздное семечко.",
+        "uk": "Він шукає зоряну насінину.",
+        "en": "He finds the starlight seed."
       }
     },
     {
@@ -75,7 +80,7 @@
       "question": {
         "ru": "Кто хранит тайну лунных корней?",
         "uk": "Хто береже таємницю місячного коріння?",
-        "en": "Who keeps the secret of the moon roots?"
+        "en": "Who keeps the moon roots' secret?"
       },
       "options": [
         {
@@ -104,9 +109,9 @@
         }
       ],
       "explain": {
-        "ru": "Она ждёт заботливого выбора, а не приказа.",
-        "uk": "Вона чекає на турботливий вибір, а не на наказ.",
-        "en": "She waits for a caring choice, not a command."
+        "ru": "Она ждёт заботливого выбора.",
+        "uk": "Вона чекає на турботливий вибір.",
+        "en": "She waits for a caring choice."
       }
     },
     {
@@ -116,7 +121,7 @@
       "question": {
         "ru": "Сколько глав в каждом приключении?",
         "uk": "Скільки розділів у кожній пригоді?",
-        "en": "How many chapters does each adventure have?"
+        "en": "How many chapters per adventure?"
       },
       "options": [
         {
@@ -147,7 +152,7 @@
       "explain": {
         "ru": "Четыре главы и три приключения.",
         "uk": "Чотири розділи й три пригоди.",
-        "en": "Four chapters and three adventures."
+        "en": "Four chapters, three adventures."
       }
     },
     {
@@ -157,7 +162,7 @@
       "question": {
         "ru": "Какие три дорожки выбирает герой?",
         "uk": "Які три стежки обирає герой?",
-        "en": "Which three paths does the hero choose?"
+        "en": "Which three paths does the hero pick?"
       },
       "options": [
         {
@@ -186,9 +191,9 @@
         }
       ],
       "explain": {
-        "ru": "Ребёнок выбирает сам, как поступить.",
-        "uk": "Дитина сама обирає, як вчинити.",
-        "en": "The child decides how to act."
+        "ru": "Ребёнок выбирает сам.",
+        "uk": "Дитина обирає сама.",
+        "en": "The child decides."
       }
     },
     {
@@ -198,7 +203,7 @@
       "question": {
         "ru": "Кто ищет потерянные минутки в башне?",
         "uk": "Хто шукає загублені хвилинки у вежі?",
-        "en": "Who looks for lost minutes in the tower?"
+        "en": "Who finds the lost minutes?"
       },
       "options": [
         {
@@ -229,7 +234,7 @@
       "explain": {
         "ru": "Она носит часы на панцире.",
         "uk": "Вона носить годинник на панцирі.",
-        "en": "She carries a clock on her shell."
+        "en": "She carries a clock."
       }
     }
   ]

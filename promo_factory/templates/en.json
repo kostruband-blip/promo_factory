@@ -4,10 +4,9 @@
   "label_answer": "Correct!",
   "answer_intro": "The right answer",
   "hooks": [
-    "A {age}-year-old answers in 5 seconds. Can you?",
-    "Test yourself in 5 seconds!",
-    "A question from «{title}». Got it on the first try?",
-    "Only careful players get it right away. Ready?"
+    "A riddle for kids {age}",
+    "A question for kids {age}",
+    "A quick check for kids {age}"
   ],
   "promo_hooks": [
     "Five seconds to see why this matters",
@@ -35,5 +34,7 @@
   "desc_quiz_adult": "«{question}»\nTest yourself — the answer is in the video.",
   "desc_promo": "The short version: what «{app}» does and why parents like it.",
   "desc_promo_adult": "In half a minute: what «{app}» does and who it helps.",
-  "desc_link": "Link in bio: {link}"
+  "desc_link": "Link in bio: {link}",
+  "hook_note": "Five seconds to answer",
+  "age_line": "kids {age}"
 }
