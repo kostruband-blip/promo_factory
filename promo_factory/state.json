@@ -1,15 +1,20 @@
 {
   "generated": [
-    "wonderpath:lumy:ru"
+    "wonderpath:lumy:ru",
+    "wonderpath:keeper:ru"
   ],
   "used": {
-    "wonderpath": 1
+    "wonderpath": 4
   },
-  "updated": "2026-12-10T22:40:12Z",
+  "updated": "2026-12-10T23:05:56Z",
   "history": {
     "wonderpath:lumy:ru": {
       "file": "out/wonderpath-lumy-ru-20261210-223933.mp4",
       "at": "2026-12-10T22:40:12Z"
+    },
+    "wonderpath:keeper:ru": {
+      "file": "out/wonderpath-keeper-ru-20261210-230520.mp4",
+      "at": "2026-12-10T23:05:56Z"
     }
   }
 }
