@@ -13,7 +13,7 @@ RADIUS_BIG = 56
 RADIUS_PILL = 999
 
 SUB_BAND_TOP = 1370        # здесь живут субтитры (их вжигает ffmpeg)
-TIMER_Y = 1288             # дорожка таймера в кадре вопроса
+TIMER_Y = 1262             # дорожка таймера в кадре вопроса
 TIMER_H = 44
 
 
@@ -219,10 +219,18 @@ def scene_hook(scene: dict, ctx: dict) -> Image.Image:
     title_line = ctx["title"] + (f" · {ctx['age']}" if ctx.get("age") else "")
     chip(draw, M, 92, title_line, size=38, bg=(*mix(accent, (255, 255, 255), 0.12), 150))
 
-    text_block(layer, scene["title"], (M, 190, config.WIDTH - 2 * M, 400),
-               size_max=96, size_min=52, weight=900, stroke=2)
+    size, lines = text_block(layer, scene["title"], (M, 190, config.WIDTH - 2 * M, 330),
+                             size_max=104, size_min=56, weight=900, stroke=2)
 
-    draw.rounded_rectangle((M, 612, M + 220, 622), radius=5, fill=(*accent, 255))
+    note = scene.get("note") or ""
+    note_top = 190 + len(lines) * int(size * 1.12) + 30
+    if note:
+        text_block(layer, note, (M, note_top, config.WIDTH - 2 * M, 96),
+                   size_max=56, size_min=34, weight=700, fill=config.TEXT_DIM)
+
+    line_y = min(620, note_top + (96 if note else 130))
+    draw.rounded_rectangle((M, line_y, M + 220, line_y + 10), radius=5,
+                           fill=(*accent, 255))
     base.alpha_composite(layer)
 
     image_card(base, photo, (M, 664, config.WIDTH - M, 1336))
@@ -244,7 +252,7 @@ def scene_question(scene: dict, ctx: dict) -> Image.Image:
          bg=(*accent, 245), fg=(12, 14, 22))
 
     letters = ctx.get("option_letters", "АБВ")
-    y = 958
+    y = 936
     for i, option in enumerate(scene.get("options", [])):
         state = option.get("state", "idle")
         if state == "correct":
@@ -253,21 +261,21 @@ def scene_question(scene: dict, ctx: dict) -> Image.Image:
             box_fill, border, border_w, fg = (12, 14, 22, 170), (255, 255, 255, 46), 2, (156, 162, 178)
         else:
             box_fill, border, border_w, fg = (18, 20, 30, 205), (255, 255, 255, 70), 3, config.TEXT
-        pill(draw, (M, y, config.WIDTH - M, y + 100), box_fill, border, border_w, radius=30)
+        pill(draw, (M, y, config.WIDTH - M, y + 96), box_fill, border, border_w, radius=30)
 
-        cx, cy = M + 58, y + 50
+        cx, cy = M + 58, y + 48
         draw.ellipse((cx - 30, cy - 30, cx + 30, cy + 30),
                      fill=(*accent, 255) if state != "muted" else (255, 255, 255, 60))
         letter_font = fonts.get_font(34, 900)
         draw.text((cx - letter_font.getlength(letters[i]) / 2, cy - 21), letters[i],
                   font=letter_font, fill=(14, 16, 24))
 
-        text_font, lines, _ = fonts.fit(option.get("text", ""), config.WIDTH - 2 * M - 176, 74,
-                                        42, 28, 700)
-        ty = y + 50 - (len(lines) * 48) / 2
+        text_font, lines, _ = fonts.fit(option.get("text", ""), config.WIDTH - 2 * M - 176, 72,
+                                        40, 26, 700)
+        ty = y + 48 - (len(lines) * 46) / 2
         for k, line in enumerate(lines[:2]):
-            draw.text((M + 110, ty + k * 48), line, font=text_font, fill=fg)
-        y += 106
+            draw.text((M + 110, ty + k * 46), line, font=text_font, fill=fg)
+        y += 102
 
     # дорожка таймера (саму анимацию накладывает ffmpeg)
     pill(draw, (M, TIMER_Y, config.WIDTH - M, TIMER_Y + TIMER_H),
@@ -281,7 +289,7 @@ def scene_answer(scene: dict, ctx: dict) -> Image.Image:
     photo = load_image(scene.get("image"))
     base = backdrop(photo, accent)
 
-    image_card(base, photo, (M, 906, config.WIDTH - M, 1336), radius=36)
+    image_card(base, photo, (M, 880, config.WIDTH - M, 1310), radius=36)
 
     layer, draw = layer_of(base)
     chip(draw, M, 96, scene.get("label") or "Правильный ответ", size=36,
@@ -348,7 +356,7 @@ def scene_cta(scene: dict, ctx: dict) -> Image.Image:
     layer, draw = layer_of(base)
     y = 570
     if ctx.get("age"):
-        label = str(ctx["age"])
+        label = ctx.get("age_line") or str(ctx["age"])
         font = fonts.get_font(44, 800)
         w = int(font.getlength(label)) + 78
         pill(draw, ((config.WIDTH - w) // 2, y, (config.WIDTH + w) // 2, y + 80),

@@ -89,13 +89,17 @@ def schedule(scenes: list[dict], voice_durations: list[float]) -> tuple[list[flo
             durations.append(round(duration, 3))
         return durations, timer
 
+    # Порядок сжатия: сначала паузы, таймер трогаем в последнюю очередь —
+    # ребёнку нужно время на размышление.
     steps = [
         {"hook_pad": 0.7, "q_lead": 0.4, "q_tail": 0.5, "answer_pad": 1.2,
          "cta_pad": 1.0, "feature_pad": 0.5, "timer": config.TIMER_SECONDS},
-        {"hook_pad": 0.5, "q_lead": 0.3, "q_tail": 0.3, "answer_pad": 0.7,
-         "cta_pad": 0.6, "feature_pad": 0.4, "timer": 4.5},
-        {"hook_pad": 0.4, "q_lead": 0.25, "q_tail": 0.2, "answer_pad": 0.4,
-         "cta_pad": 0.4, "feature_pad": 0.3, "timer": 4.0},
+        {"hook_pad": 0.5, "q_lead": 0.35, "q_tail": 0.35, "answer_pad": 0.9,
+         "cta_pad": 0.8, "feature_pad": 0.45, "timer": config.TIMER_SECONDS},
+        {"hook_pad": 0.4, "q_lead": 0.3, "q_tail": 0.25, "answer_pad": 0.6,
+         "cta_pad": 0.6, "feature_pad": 0.35, "timer": config.TIMER_SECONDS},
+        {"hook_pad": 0.3, "q_lead": 0.25, "q_tail": 0.2, "answer_pad": 0.4,
+         "cta_pad": 0.4, "feature_pad": 0.3, "timer": 4.5},
         {"hook_pad": 0.3, "q_lead": 0.2, "q_tail": 0.15, "answer_pad": 0.3,
          "cta_pad": 0.3, "feature_pad": 0.25, "timer": 3.5},
         {"hook_pad": 0.25, "q_lead": 0.15, "q_tail": 0.1, "answer_pad": 0.25,

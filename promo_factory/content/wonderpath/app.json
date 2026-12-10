@@ -11,19 +11,24 @@
   "promo": {
     "image": "media/wonderpath/scene-1.jpg",
     "cta": {
-      "ru": "Три приключения по четыре главы — бесплатно. Ссылка в профиле!",
-      "uk": "Три пригоди по чотири розділи — безкоштовно. Посилання в профілі!",
-      "en": "Three adventures, four chapters each — free. Link in bio!"
+      "ru": "Все главы бесплатно. Ссылка в профиле!",
+      "uk": "Усі розділи безкоштовні. Посилання в профілі!",
+      "en": "All chapters are free. Link in bio!"
     },
     "cta_voice": {
-      "ru": "Три приключения по четыре главы, бесплатно. Ссылка в профиле.",
-      "uk": "Три пригоди по чотири розділи, безкоштовно. Посилання в профілі.",
-      "en": "Three adventures, four chapters each, free. Link in bio."
+      "ru": "Все главы бесплатно. Ссылка в профиле.",
+      "uk": "Усі розділи безкоштовні. Посилання в профілі.",
+      "en": "All chapters are free. Link in bio."
     },
     "hooks": {
-      "ru": "Пятилетка ответит за пять секунд. А ты?",
-      "uk": "П'ятирічка відповість за п'ять секунд. А ти?",
-      "en": "A five-year-old answers in five seconds. Can you?"
+      "ru": "Загадка для детей",
+      "uk": "Загадка для дітей",
+      "en": "A riddle for kids"
+    },
+    "hook_note": {
+      "ru": "Пять секунд на ответ",
+      "uk": "П'ять секунд на відповідь",
+      "en": "Five seconds to answer"
     }
   },
   "tasks": [
@@ -32,9 +37,9 @@
       "kind": "choice",
       "image": "media/wonderpath/scene-1.jpg",
       "question": {
-        "ru": "Как зовут светлячка, который встречает героя в Лунной оранжерее?",
-        "uk": "Як звати світлячка, що зустрічає героя в Місячній оранжереї?",
-        "en": "What is the firefly's name in the Moonlit Greenhouse?"
+        "ru": "Как зовут светлячка из Лунной оранжереи?",
+        "uk": "Як звати світлячка з Місячної оранжереї?",
+        "en": "What is the firefly's name?"
       },
       "options": [
         {
@@ -63,9 +68,9 @@
         }
       ],
       "explain": {
-        "ru": "Луми ведёт героя по оранжерее и помогает найти звёздное семечко.",
-        "uk": "Лумі веде героя оранжереєю й допомагає знайти зоряну насінину.",
-        "en": "Lumi guides the hero through the greenhouse and helps find the starlight seed."
+        "ru": "Он ищет звёздное семечко.",
+        "uk": "Він шукає зоряну насінину.",
+        "en": "He finds the starlight seed."
       }
     },
     {
@@ -75,7 +80,7 @@
       "question": {
         "ru": "Кто хранит тайну лунных корней?",
         "uk": "Хто береже таємницю місячного коріння?",
-        "en": "Who keeps the secret of the moon roots?"
+        "en": "Who keeps the moon roots' secret?"
       },
       "options": [
         {
@@ -104,9 +109,9 @@
         }
       ],
       "explain": {
-        "ru": "Серебринка просыпается у старого дерева и ждёт заботливого выбора, а не приказа.",
-        "uk": "Сріблинка прокидається біля старого дерева й чекає турботливого вибору, а не наказу.",
-        "en": "Silverwing wakes by the ancient tree and waits for a caring choice, not a command."
+        "ru": "Она ждёт заботливого выбора.",
+        "uk": "Вона чекає на турботливий вибір.",
+        "en": "She waits for a caring choice."
       }
     },
     {
@@ -114,9 +119,9 @@
       "kind": "choice",
       "image": "media/wonderpath/scene-3.jpg",
       "question": {
-        "ru": "Сколько глав в каждом приключении Тропы Чудес?",
-        "uk": "Скільки розділів у кожній пригоді Стежки Див?",
-        "en": "How many chapters does each WonderPath adventure have?"
+        "ru": "Сколько глав в каждом приключении?",
+        "uk": "Скільки розділів у кожній пригоді?",
+        "en": "How many chapters per adventure?"
       },
       "options": [
         {
@@ -145,9 +150,9 @@
         }
       ],
       "explain": {
-        "ru": "В каждом приключении четыре главы, а всего готовых приключений три.",
-        "uk": "У кожній пригоді чотири розділи, а готових пригод — три.",
-        "en": "Each adventure has four chapters, and there are three adventures in total."
+        "ru": "Четыре главы и три приключения.",
+        "uk": "Чотири розділи й три пригоди.",
+        "en": "Four chapters, three adventures."
       }
     },
     {
@@ -155,9 +160,9 @@
       "kind": "choice",
       "image": "media/wonderpath/scene-4.jpg",
       "question": {
-        "ru": "Какие три дорожки загораются на корнях?",
-        "uk": "Які три стежки спалахують на корінні?",
-        "en": "Which three paths light up on the roots?"
+        "ru": "Какие три дорожки выбирает герой?",
+        "uk": "Які три стежки обирає герой?",
+        "en": "Which three paths does the hero pick?"
       },
       "options": [
         {
@@ -186,9 +191,9 @@
         }
       ],
       "explain": {
-        "ru": "Ребёнок сам выбирает, как поступить: смело, с умом или по-доброму.",
-        "uk": "Дитина сама обирає, як вчинити: сміливо, розумно чи по-доброму.",
-        "en": "The child chooses how to act: bravely, cleverly or kindly."
+        "ru": "Ребёнок выбирает сам.",
+        "uk": "Дитина обирає сама.",
+        "en": "The child decides."
       }
     },
     {
@@ -196,9 +201,9 @@
       "kind": "choice",
       "image": "media/wonderpath/scene-3.jpg",
       "question": {
-        "ru": "Кто живёт в башне старого дуба и ищет потерянные минутки?",
-        "uk": "Хто живе у вежі старого дуба й шукає загублені хвилинки?",
-        "en": "Who lives in the old oak tower and looks for lost minutes?"
+        "ru": "Кто ищет потерянные минутки в башне?",
+        "uk": "Хто шукає загублені хвилинки у вежі?",
+        "en": "Who finds the lost minutes?"
       },
       "options": [
         {
@@ -227,9 +232,9 @@
         }
       ],
       "explain": {
-        "ru": "Хрона носит часы на панцире и делится потерянной минуткой с тем, кто помог лесу.",
-        "uk": "Хрона носить годинник на панцирі й ділиться загубленою хвилинкою з тим, хто допоміг лісу.",
-        "en": "Chrona carries a clock on her shell and shares the lost minute with whoever helps the forest."
+        "ru": "Она носит часы на панцире.",
+        "uk": "Вона носить годинник на панцирі.",
+        "en": "She carries a clock."
       }
     }
   ]
