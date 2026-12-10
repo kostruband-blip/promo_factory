@@ -17,8 +17,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from promo import config, content, fonts, graphics, plan as plan_mod, state as state_mod
-from promo import subtitles, tts, video
+from promo import config, content, fonts, graphics, plan as plan_mod, publish, state as state_mod
+from promo import subtitles, telegram, tts, video
 
 
 # --------------------------------------------------------------- аргументы --
@@ -141,15 +141,34 @@ def print_plan(res: dict, task: dict | None, scenes: list[dict], lang: str, temp
 
 
 # --------------------------------------------------------------------- сборка --
+def load_env() -> None:
+    """Читает promo_factory/.env, если он есть (секреты в git не попадают)."""
+    env_file = config.ROOT / ".env"
+    if not env_file.exists():
+        return
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(env_file)
+    except ImportError:
+        for line in env_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            import os
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
 def build(args: argparse.Namespace) -> int:
     started = time.time()
+    load_env()
     lang = args.lang
 
     state = state_mod.load()
     if args.app:
         res = content.get_resource(args.app)
     else:
-        res = state_mod.pick_resource(state, lang)
+        res = state_mod.pick_resource(state, lang, args.template)
 
     cnt = content.load_content(res)
     problems = content.check_langs(cnt, lang)
@@ -169,8 +188,15 @@ def build(args: argparse.Namespace) -> int:
     ctx = plan_mod.ctx_for(res, lang)
     print_plan(res, task, scenes, lang, args.template)
 
+    social = publish.build(res, cnt, lang, task, args.template, plan_mod.templates(lang))
+    print("Текст для соцсетей:")
+    print(f"  Заголовок ({len(social['title'])}): {social['title']}")
+    for line in social["description"].splitlines():
+        print(f"  {line}")
+    print("-" * 66)
+
     if args.dry_run:
-        print("Режим --dry-run: видео не собираем.")
+        print("Режим --dry-run: видео не собираем, в Telegram не отправляем.")
         return 0
 
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -283,6 +309,10 @@ def build(args: argparse.Namespace) -> int:
     if not ok:
         print("   ! Проверка не пройдена — смотрите параметры выше.", file=sys.stderr)
 
+    txt_path = final_path.with_suffix(".txt")
+    publish.write_txt(social, txt_path)
+    print(f"   тексты для соцсетей: {txt_path.name}")
+
     state_mod.record(state, res, task_id, lang, final_path)
     state_mod.save(state)
 
@@ -292,9 +322,24 @@ def build(args: argparse.Namespace) -> int:
         video.cleanup(work)
 
     print(f"\nГотово за {time.time() - started:.0f} с: {final_path}")
-    if not args.no_telegram:
-        print("Отправка в Telegram появится на шаге 3 — пока ролик просто лежит в out/.")
-    return 0 if ok else 2
+    if not ok:
+        print("! Проверка файла не пройдена — в Telegram не отправляю.", file=sys.stderr)
+        return 2
+
+    if args.no_telegram:
+        print("Флаг --no-telegram: ролик оставлен в out/, в Telegram не отправлен.")
+        return 0
+
+    print("Отправляю в Telegram-канал черновиков…")
+    try:
+        sent = telegram.send_video(final_path, social["caption"])
+    except telegram.TelegramError as exc:
+        print(f"! Telegram: {exc}", file=sys.stderr)
+        print(f"  Ролик сохранён: {final_path}", file=sys.stderr)
+        return 3
+    print(f"   отправлено: «{sent['chat']}», сообщение #{sent['message_id']}, "
+          f"{sent['size_mb']} МБ")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

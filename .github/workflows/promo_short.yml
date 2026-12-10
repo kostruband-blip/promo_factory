@@ -1,0 +1,106 @@
+name: Промо-ролик 9:16
+
+# Запуск только вручную или из cron-job.org через API (встроенное расписание GitHub
+# по решению владельца не используем — оно задерживает и пропускает запуски).
+on:
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Язык ролика"
+        type: choice
+        options: [ru, uk, en]
+        default: ru
+      app:
+        description: "slug ресурса из resources.json (пусто — следующее по очереди)"
+        type: string
+        default: ""
+      template:
+        description: "Шаблон ролика"
+        type: choice
+        options: [quiz_short, app_promo]
+        default: quiz_short
+      no_telegram:
+        description: "Собрать без отправки в Telegram"
+        type: boolean
+        default: false
+      dry_run:
+        description: "Только показать сценарий (без рендера видео)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: promo-short
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Забрать репозиторий
+        uses: actions/checkout@v4
+
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: promo_factory/requirements.txt
+
+      - name: Системные пакеты (ffmpeg, libcairo2, шрифты)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg libcairo2 fonts-dejavu-core
+
+      - name: Проверка инструментов
+        run: |
+          ffmpeg -version | head -2
+
+      - name: Python-зависимости
+        run: pip install -r promo_factory/requirements.txt
+
+      - name: Сборка ролика
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          IN_LANG: ${{ inputs.lang }}
+          IN_APP: ${{ inputs.app }}
+          IN_TEMPLATE: ${{ inputs.template }}
+          IN_NO_TG: ${{ inputs.no_telegram }}
+          IN_DRY: ${{ inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          args=(--lang "$IN_LANG" --template "$IN_TEMPLATE")
+          if [ -n "$IN_APP" ]; then args+=(--app "$IN_APP"); fi
+          if [ "$IN_NO_TG" = "true" ]; then args+=(--no-telegram); fi
+          if [ "$IN_DRY" = "true" ]; then args+=(--dry-run); fi
+          echo "Команда: python3 promo_factory/make_short.py ${args[*]}"
+          python3 promo_factory/make_short.py "${args[@]}"
+
+      - name: Сохранить готовые файлы
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shorts-${{ inputs.lang }}-${{ github.run_number }}
+          path: |
+            promo_factory/out/*.mp4
+            promo_factory/out/*.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Запомнить, что уже снято (state.json)
+        if: always()
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- promo_factory/state.json; then
+            echo "state.json не изменился"
+            exit 0
+          fi
+          git config user.name "promo-factory-bot"
+          git config user.email "promo-factory-bot@users.noreply.github.com"
+          git add promo_factory/state.json
+          git commit -m "promo: отмечено снятое задание [skip ci]"
+          git push origin "HEAD:${{ github.ref_name }}"

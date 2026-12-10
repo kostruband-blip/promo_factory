@@ -44,13 +44,15 @@ def next_task(resource: dict, cnt: dict, lang: str, state: dict) -> dict | None:
     return None
 
 
-def has_work(resource: dict, cnt: dict, lang: str, state: dict) -> bool:
-    if not resource.get("age"):
-        return True                    # промо-ролики про продукты вне возраста не заканчиваются
-    return next_task(resource, cnt, lang, state) is not None
+def has_work(resource: dict, cnt: dict, lang: str, state: dict, template: str) -> bool:
+    """Хватает ли у ресурса материала под выбранный шаблон и язык."""
+    if template == "quiz_short":
+        return bool(cnt.get("tasks")) and next_task(resource, cnt, lang, state) is not None
+    features = (cnt.get("promo") or {}).get("features") or []
+    return len(features) >= 2
 
 
-def pick_resource(state: dict, lang: str) -> dict:
+def pick_resource(state: dict, lang: str, template: str = "quiz_short") -> dict:
     """Выбирает следующий ресурс: меньше всего снято, при равенстве — выше приоритет."""
     used = state.get("used", {})
     candidates = []
@@ -59,13 +61,15 @@ def pick_resource(state: dict, lang: str) -> dict:
             cnt = content.load_content(res)
         except content.ContentError:
             continue
-        if not has_work(res, cnt, lang, state):
+        if not has_work(res, cnt, lang, state, template):
             continue
         candidates.append(res)
     if not candidates:
         raise content.ContentError(
-            f"Все задания на языке «{lang}» уже сняты. Добавьте новые задания "
-            f"в content/<slug>/app.json или запустите с другим --lang."
+            f"Для шаблона {template} на языке «{lang}» не осталось материала: "
+            "либо все задания уже сняты, либо у ресурсов нет контента под этот шаблон.\n"
+            "Добавьте задания в content/<slug>/app.json или запустите с другим --lang "
+            "либо с --template app_promo."
         )
     candidates.sort(key=lambda r: (used.get(r["slug"], 0), r.get("priority", 99), r["slug"]))
     return candidates[0]

@@ -30,5 +30,10 @@
     "#youtubeshorts",
     "#contentcreator",
     "#videocutting"
-  ]
+  ],
+  "desc_quiz": "Can your child answer right away? «{question}»\nQuestions like this, with kind explanations, are in «{app}».",
+  "desc_quiz_adult": "«{question}»\nTest yourself — the answer is in the video.",
+  "desc_promo": "The short version: what «{app}» does and why parents like it.",
+  "desc_promo_adult": "In half a minute: what «{app}» does and who it helps.",
+  "desc_link": "Link in bio: {link}"
 }
