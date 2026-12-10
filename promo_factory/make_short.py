@@ -38,6 +38,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--tts-fallback", action="store_true",
                    help="если интернет недоступен — собрать без голоса (для проверки картинки)")
     p.add_argument("--voice", type=int, default=0, help="0 — основной голос, 1 — второй (мужской)")
+    p.add_argument("--tts-retries", type=int, default=config.TTS_ATTEMPTS,
+                   help=f"сколько попыток озвучки на одну реплику (по умолчанию {config.TTS_ATTEMPTS})")
     p.add_argument("--music", default=None, help="путь к своей мелодии (иначе первый файл из assets/music/)")
     p.add_argument("--keep-temp", action="store_true", help="не удалять промежуточные файлы")
     p.add_argument("--out-dir", default=None, help="куда положить готовый ролик")
@@ -213,12 +215,19 @@ def build(args: argparse.Namespace) -> int:
     word_tracks: list[dict] = []
     for i, scene in enumerate(scenes):
         audio = work / f"voice_{i}.mp3"
+        if i:
+            time.sleep(config.TTS_SCENE_PAUSE)      # мягче для сервиса, меньше обрывов
         result = tts.synthesize(scene.get("voice", ""), lang, audio,
-                                voice_index=args.voice, allow_fallback=args.tts_fallback)
+                                voice_index=args.voice, allow_fallback=args.tts_fallback,
+                                attempts=args.tts_retries)
         voice_durations.append(result["duration"])
         word_tracks.append({"path": audio, "words": result["words"], "fallback": result["fallback"]})
+        voice_name = result.get("voice", "")
+        tries_note = ""
+        if result.get("attempts", 1) > 1:
+            tries_note = f", попыток: {result['attempts']}"
         print(f"   кадр {i + 1}: {human(result['duration'])}"
-              f"{' (без голоса — запасной режим)' if result['fallback'] else ''}")
+              f"{' (без голоса — запасной режим)' if result['fallback'] else f' [{voice_name}{tries_note}]'}")
     if any(t["fallback"] for t in word_tracks):
         print("   ! Голос недоступен: собрано без озвучки. На сервере Oracle будет настоящий голос.")
 

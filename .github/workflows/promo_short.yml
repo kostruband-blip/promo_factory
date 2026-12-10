@@ -84,7 +84,27 @@ jobs:
           if [ "$IN_NO_TG" = "true" ]; then args+=(--no-telegram); fi
           if [ "$IN_DRY" = "true" ]; then args+=(--dry-run); fi
           echo "Команда: python3 promo_factory/make_short.py ${args[*]}"
-          python3 promo_factory/make_short.py "${args[@]}"
+
+          # Сервис озвучки иногда рвёт соединение с адресов GitHub-раннеров.
+          # Внутри скрипта уже есть повторы; здесь — ещё один шанс на весь запуск.
+          attempt=1
+          max_attempts=2
+          while :; do
+            set +e
+            python3 promo_factory/make_short.py "${args[@]}"
+            code=$?
+            set -e
+            if [ "$code" -eq 0 ]; then
+              break
+            fi
+            if [ "$attempt" -ge "$max_attempts" ]; then
+              echo "Сборка не удалась после $attempt попыток (код $code)"
+              exit "$code"
+            fi
+            attempt=$((attempt + 1))
+            echo "Повторная сборка через 25 с (попытка $attempt из $max_attempts)…"
+            sleep 25
+          done
 
       - name: Сохранить готовые файлы
         if: always()
