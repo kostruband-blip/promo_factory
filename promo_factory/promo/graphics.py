@@ -233,7 +233,7 @@ def scene_hook(scene: dict, ctx: dict) -> Image.Image:
                            fill=(*accent, 255))
     base.alpha_composite(layer)
 
-    image_card(base, photo, (M, 664, config.WIDTH - M, 1336))
+    image_card(base, photo, (M, 664, config.WIDTH - M, 1300))
     return base
 
 
