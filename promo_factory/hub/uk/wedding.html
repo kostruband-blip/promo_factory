@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Весільні проєкти</title>
+<meta name="description" content="Каталог майданчиків і підрядників для підготовки до весілля.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Весільні проєкти">
+<meta property="og:description" content="Каталог майданчиків і підрядників для підготовки до весілля.">
+<meta name="theme-color" content="#0c0d18">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Nunito, Roboto, Arial, sans-serif;
+  background: #0c0d18; color: #eef0ff;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 20px 18px 64px; }
+.top {
+  display: flex; flex-wrap: wrap; gap: 10px 16px;
+  align-items: center; justify-content: space-between; margin-bottom: 26px;
+}
+.tabs { display: flex; gap: 6px; background: #14162a; padding: 5px; border-radius: 999px;
+        border: 1px solid #23264a; }
+.tabs a {
+  font-size: 14.5px; font-weight: 700; padding: 8px 15px; border-radius: 999px;
+  color: #a8adcf; text-decoration: none; white-space: nowrap;
+}
+.tabs a.on { background: #eef0ff; color: #14162a; }
+.langs { display: flex; gap: 8px; }
+.langs a {
+  font-size: 13.5px; padding: 6px 11px; border-radius: 999px; text-decoration: none;
+  color: #9aa0c4; border: 1px solid #2a2d4a;
+}
+.langs a.on { color: #eef0ff; border-color: #4b5080; }
+h1 { font-size: clamp(24px, 5vw, 36px); line-height: 1.15; margin: 0 0 10px;
+     letter-spacing: -0.02em; }
+.lead { color: #a8adcf; font-size: clamp(15px, 2.3vw, 17px); margin: 0 0 24px;
+        max-width: 44em; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.card {
+  position: relative; background: #14162a; border: 1px solid #23264a;
+  border-radius: 18px; padding: 20px 20px 18px 22px; overflow: hidden;
+  display: flex; flex-direction: column; gap: 10px; min-height: 176px;
+}
+.card::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+  background: var(--accent, #6b7cff);
+}
+.card h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+.card p { margin: 0; color: #a8adcf; font-size: 15px; line-height: 1.45; }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.badge {
+  font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #6b7cff) 22%, transparent);
+  color: color-mix(in srgb, var(--accent, #6b7cff) 55%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--accent, #6b7cff) 40%, transparent);
+}
+.badge.soon { background: #23264a; color: #b9bde2; border-color: #33375c; }
+.go {
+  margin-top: auto; display: inline-flex; align-items: center; gap: 8px;
+  font-weight: 800; font-size: 15px; text-decoration: none;
+  color: #0c0d18; background: var(--accent, #6b7cff);
+  padding: 10px 16px; border-radius: 12px; width: fit-content;
+}
+.go:hover { filter: brightness(1.08); }
+.na { margin-top: auto; font-size: 14px; color: #7f85ab; }
+.cross { margin-top: 30px; font-size: 15px; }
+.cross a { color: #cfd3f5; }
+footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid #23264a;
+         color: #757aa0; font-size: 13.5px; }
+@media (max-width: 420px) {
+  .card { padding: 17px 16px 16px 19px; }
+  .tabs a { padding: 8px 12px; font-size: 13.5px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="top">
+    <div class="tabs"><a href="index.html">Дітям</a><a href="tools.html">Авторам</a><a href="wedding.html" class="on">Весілля</a></div>
+    <div class="langs"><a href="../wedding.html" hreflang="ru">RU</a><a href="wedding.html" class="on" hreflang="uk">UK</a><a href="../en/wedding.html" hreflang="en">EN</a></div>
+  </nav>
+  <header>
+    <h1>Весільні проєкти</h1>
+    <p class="lead">Каталог майданчиків і підрядників для підготовки до весілля.</p>
+  </header>
+  <div class="grid"><article class="card" style="--accent:#e11d48"><h3>WedWonders</h3><p>пари, які готують весілля</p><div class="meta"><span class="badge soon">Скоро</span></div><div class="na">Скоро</div></article></div>
+  <p class="cross">Шукаєте ігри для дітей? <a href="index.html">Дітям →</a></p>
+  <footer>Усі проєкти в одному місці. · Оновлено 11.12.2026</footer>
+</div>
+</body>
+</html>
