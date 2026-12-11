@@ -39,7 +39,7 @@ VOICES = {
     "en": ["en-US-JennyNeural", "en-US-GuyNeural"],
 }
 VOICE_GENDER = {"ru": "female", "uk": "female", "en": "female"}
-SPEECH_RATE = "+6%"        # чуть быстрее обычного — так держит внимание
+SPEECH_RATE = "+10%"        # чуть быстрее обычного — так держит внимание
 TTS_TIMEOUT = 60
 TTS_ATTEMPTS = 4           # попыток на одну реплику (сервис иногда рвёт соединение)
 TTS_RETRY_DELAYS = (2.0, 5.0, 10.0)   # паузы между попытками, секунды
@@ -51,7 +51,8 @@ TEMPLATES = ("quiz_short", "app_promo")
 QUIZ_SCENES = ("hook", "question", "answer", "cta")
 PROMO_SCENES = ("hook", "feature", "cta")
 
-TIMER_SECONDS = 5.0        # полоска обратного отсчёта на этапе вопроса
+TIMER_SECONDS = 5.0
+VIDEO_COMFORT = 24.0     # выше этого — ролик у самого предела, предупреждаем        # полоска обратного отсчёта на этапе вопроса
 QUIZ_TIMING = {
     "hook_min": 3.0,
     "question_voice_gap": 0.8,

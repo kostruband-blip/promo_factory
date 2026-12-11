@@ -15,7 +15,7 @@
   ],
   "cta_kids": "All levels are free. Link in bio!",
   "cta_adult": "Link in bio — opens right on your phone.",
-  "cta_voice_kids": "Open the game from the link in bio. All levels are free.",
+  "cta_voice_kids": "All free. Link in bio.",
   "cta_voice_adult": "Link in bio, it opens right on your phone.",
   "hashtags_kids": [
     "#kidsactivities",
@@ -36,5 +36,6 @@
   "desc_promo_adult": "In half a minute: what «{app}» does and who it helps.",
   "desc_link": "Link in bio: {link}",
   "hook_note": "Five seconds to answer",
-  "age_line": "kids {age}"
+  "age_line": "kids {age}",
+  "hook_note_voice": "Five seconds"
 }

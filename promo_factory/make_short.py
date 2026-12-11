@@ -191,8 +191,11 @@ def build(args: argparse.Namespace) -> int:
             )
 
     scenes = plan_mod.build(res, cnt, args.template, task, lang)
+    scenes, slims = plan_mod.slim(scenes, lang)
     ctx = plan_mod.ctx_for(res, lang)
     print_plan(res, task, scenes, lang, args.template)
+    for note in slims:
+        print(f"Озвучка подрезана: {note}")
 
     social = publish.build(res, cnt, lang, task, args.template, plan_mod.templates(lang))
     print("Текст для соцсетей:")

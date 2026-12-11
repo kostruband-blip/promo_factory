@@ -53,8 +53,32 @@ def _hook_note(cnt: dict, tpl: dict, lang: str) -> str:
     return fonts.clean_text(tpl.get("hook_note") or "")
 
 
+def _hook_note_voice(cnt: dict, tpl: dict, lang: str, note: str) -> str:
+    """Как звучит подпись хука. На экране «Пять секунд на ответ», голосом — короче."""
+    own = content.pick_lang((cnt.get("promo") or {}).get("hook_note_voice") or {}, lang)
+    if own:
+        return fonts.clean_text(own)
+    return fonts.clean_text(tpl.get("hook_note_voice") or note)
+
+
+def _answer_voice(correct: str, explain: str) -> str:
+    """Голос ответа. Если вариант уже звучит в объяснении — не повторяем его дважды."""
+    correct, explain = fonts.clean_text(correct), fonts.clean_text(explain)
+    if not explain:
+        return correct
+    if correct and correct.rstrip(".!").lower() in explain.lower():
+        return explain
+    return f"{correct}. {explain}" if correct else explain
+
+
 def _hook_voice(title: str, note: str) -> str:
-    return fonts.clean_text(f"{title}. {note}." if note else title)
+    title, note = fonts.clean_text(title), fonts.clean_text(note)
+    if not note:
+        return title
+    # не повторяем одно и то же дважды: «Загадка на пять секунд. Пять секунд.»
+    if note.rstrip(".!").lower() in title.lower():
+        return title
+    return f"{title}. {note}."
 
 
 def cta_text(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
@@ -95,7 +119,8 @@ def build_quiz_plan(res: dict, cnt: dict, task: dict, lang: str) -> list[dict]:
             "image": content.media_path(task.get("image")) or content.media_path((cnt.get("promo") or {}).get("image")),
             "title": _hook_text(res, cnt, lang, tpl, seed),
             "note": _hook_note(cnt, tpl, lang),
-            "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed), _hook_note(cnt, tpl, lang)),
+            "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed),
+                                 _hook_note_voice(cnt, tpl, lang, _hook_note(cnt, tpl, lang))),
         },
         {
             "kind": "question",
@@ -113,9 +138,7 @@ def build_quiz_plan(res: dict, cnt: dict, task: dict, lang: str) -> list[dict]:
             "title": "",
             "options": [dict(o, state="correct" if o["correct"] else "muted") for o in options],
             "explain": fonts.clean_text(content.pick_lang(task.get("explain"), lang)),
-            "voice": fonts.clean_text(
-                f"{correct_text}. " + content.pick_lang(task.get("explain"), lang)
-            ),
+            "voice": _answer_voice(correct_text, content.pick_lang(task.get("explain"), lang)),
         },
         {
             "kind": "cta",
@@ -154,7 +177,8 @@ def build_promo_plan(res: dict, cnt: dict, lang: str) -> list[dict]:
         "image": content.media_path(promo.get("image")) or content.media_path(features[0].get("image")),
         "title": _hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"),
         "note": _hook_note(cnt, tpl, lang),
-        "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"), _hook_note(cnt, tpl, lang)),
+        "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"),
+                             _hook_note_voice(cnt, tpl, lang, _hook_note(cnt, tpl, lang))),
     }]
     for i, feat in enumerate(features):
         feat["index"] = i
@@ -167,6 +191,42 @@ def build_promo_plan(res: dict, cnt: dict, lang: str) -> list[dict]:
         "cta": True,
     })
     return scenes
+
+
+# Сколько слов речи влезает в ролик при таймере 5 секунд (замеры на реальных голосах).
+WORD_BUDGET = {"ru": 22, "uk": 22, "en": 22}
+CTA_SHORT = {"ru": "Ссылка в профиле.", "uk": "Посилання в профілі.", "en": "Link in bio."}
+
+
+def slim(scenes: list[dict], lang: str) -> tuple[list[dict], list[str]]:
+    """Подрезает озвучку до бюджета ДО синтеза, чтобы таймер не пришлось сжимать.
+
+    Порядок: сначала убираем подпись хука из голоса (на экране она остаётся),
+    затем сокращаем призыв. Тексты на экране не меняются.
+    """
+    notes: list[str] = []
+    budget = WORD_BUDGET.get(lang, 23)
+
+    def words() -> int:
+        return sum(len(s.get("voice", "").split()) for s in scenes)
+
+    if words() <= budget:
+        return scenes, notes
+
+    for scene in scenes:
+        if scene["kind"] == "hook" and scene.get("note"):
+            scene["voice"] = scene.get("title", "")
+            notes.append("подпись хука звучит только на экране")
+            break
+    if words() <= budget:
+        return scenes, notes
+
+    for scene in scenes:
+        if scene["kind"] == "cta" and len(scene.get("voice", "").split()) > 3:
+            scene["voice"] = CTA_SHORT.get(lang, scene["voice"])
+            notes.append("призыв озвучен коротко")
+            break
+    return scenes, notes
 
 
 def build(res: dict, cnt: dict, template: str, task: dict | None, lang: str) -> list[dict]:
