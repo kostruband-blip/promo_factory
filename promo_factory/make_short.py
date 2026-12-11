@@ -63,22 +63,10 @@ def pick_music(explicit: str | None) -> Path | None:
     return None
 
 
-# Порядок сжатия: сначала паузы, таймер трогаем в последнюю очередь —
-# ребёнку нужно время на размышление.
-_SCHEDULE_STEPS = [
-    {"hook_pad": 0.7, "q_lead": 0.4, "q_tail": 0.5, "answer_pad": 1.2,
-     "cta_pad": 1.0, "feature_pad": 0.5, "timer": config.TIMER_SECONDS},
-    {"hook_pad": 0.5, "q_lead": 0.35, "q_tail": 0.35, "answer_pad": 0.9,
-     "cta_pad": 0.8, "feature_pad": 0.45, "timer": config.TIMER_SECONDS},
-    {"hook_pad": 0.4, "q_lead": 0.3, "q_tail": 0.25, "answer_pad": 0.6,
-     "cta_pad": 0.6, "feature_pad": 0.35, "timer": config.TIMER_SECONDS},
-    {"hook_pad": 0.3, "q_lead": 0.25, "q_tail": 0.2, "answer_pad": 0.4,
-     "cta_pad": 0.4, "feature_pad": 0.3, "timer": 4.5},
-    {"hook_pad": 0.3, "q_lead": 0.2, "q_tail": 0.15, "answer_pad": 0.3,
-     "cta_pad": 0.3, "feature_pad": 0.25, "timer": 3.5},
-    {"hook_pad": 0.25, "q_lead": 0.15, "q_tail": 0.1, "answer_pad": 0.25,
-     "cta_pad": 0.25, "feature_pad": 0.2, "timer": 3.0},
-]
+# Паузы между блоками. Не сжимаются: ролик длится столько, сколько нужно тексту.
+_GAPS = {"hook_pad": 0.7, "q_lead": 0.4, "q_tail": 0.5, "answer_pad": 1.2,
+         "cta_pad": 1.0, "feature_pad": 0.5, "timer": config.TIMER_SECONDS}
+
 
 
 def synth_scene(scene: dict, index: int, work: Path, lang: str, args) -> tuple[float, dict]:
@@ -106,88 +94,35 @@ def synthesize_all(scenes: list[dict], lang: str, work: Path, args) -> tuple[lis
     return durations, tracks
 
 
-def fit_speech(scenes: list[dict], durations: list[float], tracks: list[dict],
-               lang: str, work: Path, args) -> None:
-    """Второй проход: если по ФАКТИЧЕСКИМ секундам не влезаем в лимит — подрезаем озвучку.
-
-    Подрезаем только то, что читает голос; тексты на экране не меняются.
-    Пересинтезируем лишь изменённые кадры, а не все.
-    """
-    for step in ("hook_note", "cta_short"):
-        if planned_total(scenes, durations) <= config.VIDEO_MAX:
-            return
-        index, note = plan_mod.trim_step(scenes, step, lang)
-        if index is None:
-            continue
-        print(f"   не влезли в {config.VIDEO_MAX:.0f} с — {note}, озвучиваю кадр {index + 1} заново")
-        time.sleep(config.TTS_SCENE_PAUSE)
-        durations[index], tracks[index] = synth_scene(scenes[index], index, work, lang, args)
-
-
-def planned_total(scenes: list[dict], voice_durations: list[float]) -> float:
-    """Длительность при самых щедрых паузах и таймере 5 с — без всякого сжатия."""
-    gaps = _SCHEDULE_STEPS[0]
-    total = 0.0
-    for scene, voice in zip(scenes, voice_durations):
+def schedule(scenes: list[dict], voice_durations: list[float]) -> tuple[list[float], dict]:
+    """Раскладывает кадры по времени. Ограничений по длине нет: паузы всегда щедрые,
+    таймер всегда 5 секунд, речь не поджимается."""
+    gaps = _GAPS
+    durations: list[float] = []
+    timer = {"start": 0.0, "len": gaps["timer"], "scene": -1}
+    for i, scene in enumerate(scenes):
+        voice = voice_durations[i]
         kind = scene["kind"]
         if kind == "hook":
-            total += max(2.6, voice + gaps["hook_pad"])
+            duration = max(2.6, voice + gaps["hook_pad"])
         elif kind == "question":
-            total += voice + gaps["q_lead"] + gaps["timer"] + gaps["q_tail"]
+            lead = voice + gaps["q_lead"]
+            duration = lead + gaps["timer"] + gaps["q_tail"]
+            timer = {"start": lead, "len": gaps["timer"], "scene": i}
         elif kind == "answer":
-            total += voice + gaps["answer_pad"]
+            duration = voice + gaps["answer_pad"]
         elif kind == "feature":
-            total += max(2.4, voice + gaps["feature_pad"])
-        else:
-            total += max(2.6, voice + gaps["cta_pad"])
-    return total
+            duration = max(2.4, voice + gaps["feature_pad"])
+        else:  # cta
+            duration = max(2.6, voice + gaps["cta_pad"])
+        durations.append(round(duration, 3))
 
-
-def schedule(scenes: list[dict], voice_durations: list[float]) -> tuple[list[float], dict]:
-    """Раскладывает кадры по времени и укладывает ролик в 15–25 секунд.
-
-    Речь не трогаем — поджимаем только паузы и полоску-таймер.
-    """
-    def calc(gaps: dict) -> tuple[list[float], dict]:
-        durations: list[float] = []
-        timer = {"start": 0.0, "len": gaps["timer"], "scene": -1}
-        for i, scene in enumerate(scenes):
-            voice = voice_durations[i]
-            kind = scene["kind"]
-            if kind == "hook":
-                duration = max(2.6, voice + gaps["hook_pad"])
-            elif kind == "question":
-                lead = voice + gaps["q_lead"]
-                duration = lead + gaps["timer"] + gaps["q_tail"]
-                timer = {"start": lead, "len": gaps["timer"], "scene": i}
-            elif kind == "answer":
-                duration = voice + gaps["answer_pad"]
-            elif kind == "feature":
-                duration = max(2.4, voice + gaps["feature_pad"])
-            else:  # cta
-                duration = max(2.6, voice + gaps["cta_pad"])
-            durations.append(round(duration, 3))
-        return durations, timer
-
-    steps = _SCHEDULE_STEPS
-
-    durations, timer = calc(steps[0])
     total = sum(durations)
-    for gaps in steps[1:]:
-        if total <= config.VIDEO_MAX:
-            break
-        durations, timer = calc(gaps)
-        total = sum(durations)
-
-    if total < config.VIDEO_MIN:
-        durations[-1] = round(durations[-1] + (config.VIDEO_MIN - total) + 0.2, 3)
-        total = sum(durations)
-
-    warning = None
-    if total > config.VIDEO_MAX:
-        warning = (f"Ролик получился {total:.1f} с — длиннее {config.VIDEO_MAX:.0f} с. "
-                   "Сократите текст задания или объяснения.")
-    return durations, {"timer": timer, "total": sum(durations), "warning": warning}
+    notice = None
+    if total > config.VIDEO_NOTICE:
+        notice = (f"Ролик {total:.1f} с — длиннее {config.VIDEO_NOTICE:.0f} с. Это не запрет: "
+                  "Shorts такой длины с чужой музыкой могут заблокировать по заявке правообладателя.")
+    return durations, {"timer": timer, "total": total, "warning": notice}
 
 
 def print_plan(res: dict, task: dict | None, scenes: list[dict], lang: str, template: str) -> None:
@@ -281,14 +216,12 @@ def build(args: argparse.Namespace) -> int:
 
     print("1/6 Озвучка…")
     voice_durations, word_tracks = synthesize_all(scenes, lang, work, args)
-    fit_speech(scenes, voice_durations, word_tracks, lang, work, args)
     if any(t["fallback"] for t in word_tracks):
         print("   ! Голос недоступен: собрано без озвучки. На сервере Oracle будет настоящий голос.")
 
     durations, meta = schedule(scenes, voice_durations)
     total = meta["total"]
-    print(f"2/6 Длительность ролика: {human(total)} "
-          f"(допустимо {config.VIDEO_MIN:.0f}–{config.VIDEO_MAX:.0f} с)")
+    print(f"2/6 Длительность ролика: {human(total)}")
     if meta.get("warning"):
         print(f"   ! {meta['warning']}", file=sys.stderr)
 
@@ -367,8 +300,7 @@ def build(args: argparse.Namespace) -> int:
 
     ok = bool(info.get("video") and info.get("audio")
               and info["video"]["width"] == config.WIDTH
-              and info["video"]["height"] == config.HEIGHT
-              and config.VIDEO_MIN - 0.5 <= info["duration"] <= config.VIDEO_MAX + 0.5)
+              and info["video"]["height"] == config.HEIGHT)
     if not ok:
         print("   ! Проверка не пройдена — смотрите параметры выше.", file=sys.stderr)
 

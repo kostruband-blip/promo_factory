@@ -193,31 +193,6 @@ def build_promo_plan(res: dict, cnt: dict, lang: str) -> list[dict]:
     return scenes
 
 
-CTA_SHORT = {"ru": "Ссылка в профиле.", "uk": "Посилання в профілі.", "en": "Link in bio."}
-
-
-def trim_step(scenes: list[dict], kind: str, lang: str) -> tuple[int | None, str]:
-    """Один шаг подрезки озвучки после замера фактических секунд.
-
-    Возвращает (номер кадра, пояснение) или (None, "") если подрезать больше нечего.
-    Текст на экране не меняется — только то, что читает голос.
-    """
-    if kind == "hook_note":
-        for i, scene in enumerate(scenes):
-            if scene["kind"] == "hook" and scene.get("note"):
-                voice = scene.get("voice", "")
-                if voice and voice != scene.get("title"):
-                    scene["voice"] = scene.get("title", "")
-                    return i, "подпись хука звучит только на экране"
-        return None, ""
-    if kind == "cta_short":
-        for i, scene in enumerate(scenes):
-            if scene["kind"] == "cta" and len(scene.get("voice", "").split()) > 3:
-                scene["voice"] = CTA_SHORT.get(lang, scene["voice"])
-                return i, "призыв озвучен коротко"
-    return None, ""
-
-
 def build(res: dict, cnt: dict, template: str, task: dict | None, lang: str) -> list[dict]:
     if template == "quiz_short":
         if task is None:
