@@ -106,6 +106,28 @@ jobs:
             sleep 25
           done
 
+      - name: Сообщить об ошибке в Telegram
+        if: failure()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          IN_LANG: ${{ inputs.lang }}
+          IN_TEMPLATE: ${{ inputs.template }}
+        run: |
+          set -uo pipefail
+          if [ -z "${TELEGRAM_BOT_TOKEN:-}" ] || [ -z "${TELEGRAM_CHAT_ID:-}" ]; then
+            echo "Секреты Telegram не заданы — сообщение не отправляю."
+            exit 0
+          fi
+          text="Ролик не собрался (${IN_LANG}, ${IN_TEMPLATE}). Подробности в логе: ${RUN_URL}"
+          curl -sS -o /dev/null -w "%{http_code}\n" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+            --data-urlencode "text=${text}" \
+            --data-urlencode "disable_web_page_preview=true" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" || true
+
       - name: Сохранить готовые файлы
         if: always()
         uses: actions/upload-artifact@v7

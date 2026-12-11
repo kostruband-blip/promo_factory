@@ -380,8 +380,8 @@ def scene_cta(scene: dict, ctx: dict) -> Image.Image:
             base.alpha_composite(rounded(frame, 40), ((config.WIDTH - box - 44) // 2, qr_top))
             base.alpha_composite(rounded(qr_img, 24), ((config.WIDTH - box) // 2, qr_top + 22))
         text_block(base, link.replace("https://", "").replace("http://", ""),
-                   (M, qr_top + box + 56, config.WIDTH - 2 * M, 70),
-                   size_max=42, size_min=24, weight=700, align="center", fill=config.TEXT_DIM)
+                   (M, qr_top + box + 52, config.WIDTH - 2 * M, 92),
+                   size_max=58, size_min=30, weight=800, align="center", fill=config.TEXT)
     return base
 
 

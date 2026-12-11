@@ -1,7 +1,9 @@
 """Отправка ролика в Telegram-канал черновиков через Bot API."""
 from __future__ import annotations
 
+import html
 import os
+import time
 from pathlib import Path
 
 VIDEO_LIMIT_MB = 50
@@ -40,29 +42,55 @@ def send_video(path: Path, caption: str, token: str | None = None,
         )
 
     url = f"https://api.telegram.org/bot{token}/sendVideo"
+    # Экранируем разметку: «&», «<», «>» в текстах иначе ломают HTML-подпись.
+    safe_caption = html.escape(caption[:1024], quote=False)
     data = {
         "chat_id": chat_id,
-        "caption": caption[:1024],
+        "caption": safe_caption,
         "parse_mode": "HTML",
         "supports_streaming": "true",
     }
+
+    last_error: Exception | None = None
+    response = None
+    for attempt in (1, 2):
+        try:
+            with path.open("rb") as handle:
+                response = requests.post(
+                    url, data=data,
+                    files={"video": (path.name, handle, "video/mp4")},
+                    timeout=timeout,
+                )
+            break
+        except requests.RequestException as exc:
+            last_error = exc
+            if attempt == 1:
+                time.sleep(5)
+    if response is None:
+        raise TelegramError(
+            f"Не удалось связаться с Telegram после 2 попыток: {last_error}\n"
+            "Проверьте интернет на машине, где идёт сборка."
+        )
+
     try:
+        payload = response.json()
+    except ValueError:
+        payload = {}
+
+    # Если Telegram не принял HTML-подпись — повторяем обычным текстом.
+    if response.status_code == 400 and "parse" in str(payload.get("description", "")).lower():
+        data.pop("parse_mode", None)
+        data["caption"] = caption[:1024]
         with path.open("rb") as handle:
             response = requests.post(
                 url, data=data,
                 files={"video": (path.name, handle, "video/mp4")},
                 timeout=timeout,
             )
-    except requests.RequestException as exc:
-        raise TelegramError(
-            f"Не удалось связаться с Telegram: {exc}\n"
-            "Проверьте интернет на машине, где идёт сборка."
-        ) from exc
-
-    try:
-        payload = response.json()
-    except ValueError:
-        payload = {}
+        try:
+            payload = response.json()
+        except ValueError:
+            payload = {}
 
     if response.status_code != 200 or not payload.get("ok"):
         description = payload.get("description", response.text[:300])

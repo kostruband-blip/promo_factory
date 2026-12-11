@@ -1,6 +1,7 @@
 """Сценарий ролика: какие кадры, какие тексты, что читает голос."""
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 from pathlib import Path
@@ -15,19 +16,24 @@ def templates(lang: str) -> dict:
     data.setdefault("label_question", "Вопрос")
     data.setdefault("label_answer", "Правильный ответ")
     data.setdefault("hooks", [])
-    data.setdefault("cta", "Ссылка в профиле!")
+    data.setdefault("cta", "Ссылка на экране!")
     data.setdefault("hashtags", [])
     return data
 
 
 def _own_hook(cnt: dict, lang: str, seed: str) -> str:
-    """Хук из контента ресурса; список вариантов выбирается по seed (стабильно для задания)."""
-    hooks = (cnt.get("promo") or {}).get("hooks") or {}
+    """Хук из контента ресурса; список вариантов выбирается по seed (стабильно для задания).
+
+    Сначала берём «завязку» (promo.intrigue) — она держит интригу, потом обычные хуки.
+    """
+    promo = cnt.get("promo") or {}
+    hooks = promo.get("intrigue") or promo.get("hooks") or {}
     if not isinstance(hooks, dict):
         return ""
     raw = hooks.get(lang)
     if isinstance(raw, list) and raw:
-        return fonts.clean_text(random.Random(seed).choice(raw))
+        digest = hashlib.md5(seed.encode("utf-8")).hexdigest()
+        return fonts.clean_text(raw[int(digest[:8], 16) % len(raw)])
     if isinstance(raw, str):
         return fonts.clean_text(raw)
     return ""
@@ -53,8 +59,40 @@ def _hook_note(cnt: dict, tpl: dict, lang: str) -> str:
     return fonts.clean_text(tpl.get("hook_note") or "")
 
 
+def _hook_note_voice(cnt: dict, tpl: dict, lang: str, note: str) -> str:
+    """Как звучит подпись хука. На экране «Пять секунд на ответ», голосом — короче."""
+    own = content.pick_lang((cnt.get("promo") or {}).get("hook_note_voice") or {}, lang)
+    if own:
+        return fonts.clean_text(own)
+    return fonts.clean_text(tpl.get("hook_note_voice") or note)
+
+
+def _answer_voice(correct: str, explain: str) -> str:
+    """Голос ответа. Если вариант уже звучит в объяснении — не повторяем его дважды."""
+    correct, explain = fonts.clean_text(correct), fonts.clean_text(explain)
+    if not explain:
+        return correct
+    if correct and correct.rstrip(".!").lower() in explain.lower():
+        return explain
+    return f"{correct}. {explain}" if correct else explain
+
+
+def _sentence(text: str) -> str:
+    """Аккуратно завершает фразу точкой, не ломая «?» и «!»."""
+    text = text.strip().rstrip(".")
+    if not text:
+        return ""
+    return text if text[-1] in "?!" else text + "."
+
+
 def _hook_voice(title: str, note: str) -> str:
-    return fonts.clean_text(f"{title}. {note}." if note else title)
+    title, note = fonts.clean_text(title), fonts.clean_text(note)
+    if not note:
+        return _sentence(title)
+    # не повторяем одно и то же дважды: «Загадка на пять секунд. Пять секунд.»
+    if note.rstrip(".!").lower() in title.lower():
+        return _sentence(title)
+    return f"{_sentence(title)} {_sentence(note)}"
 
 
 def cta_text(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
@@ -62,7 +100,7 @@ def cta_text(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
     if own:
         return fonts.clean_text(own)
     key = "cta_kids" if res.get("age") else "cta_adult"
-    return fonts.clean_text(tpl.get(key) or tpl.get("cta") or "Ссылка в профиле!")
+    return fonts.clean_text(tpl.get(key) or tpl.get("cta") or "Ссылка на экране!")
 
 
 def cta_voice(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
@@ -95,7 +133,8 @@ def build_quiz_plan(res: dict, cnt: dict, task: dict, lang: str) -> list[dict]:
             "image": content.media_path(task.get("image")) or content.media_path((cnt.get("promo") or {}).get("image")),
             "title": _hook_text(res, cnt, lang, tpl, seed),
             "note": _hook_note(cnt, tpl, lang),
-            "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed), _hook_note(cnt, tpl, lang)),
+            "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed),
+                                 _hook_note_voice(cnt, tpl, lang, _hook_note(cnt, tpl, lang))),
         },
         {
             "kind": "question",
@@ -113,9 +152,7 @@ def build_quiz_plan(res: dict, cnt: dict, task: dict, lang: str) -> list[dict]:
             "title": "",
             "options": [dict(o, state="correct" if o["correct"] else "muted") for o in options],
             "explain": fonts.clean_text(content.pick_lang(task.get("explain"), lang)),
-            "voice": fonts.clean_text(
-                f"{correct_text}. " + content.pick_lang(task.get("explain"), lang)
-            ),
+            "voice": _answer_voice(correct_text, content.pick_lang(task.get("explain"), lang)),
         },
         {
             "kind": "cta",
@@ -154,7 +191,8 @@ def build_promo_plan(res: dict, cnt: dict, lang: str) -> list[dict]:
         "image": content.media_path(promo.get("image")) or content.media_path(features[0].get("image")),
         "title": _hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"),
         "note": _hook_note(cnt, tpl, lang),
-        "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"), _hook_note(cnt, tpl, lang)),
+        "voice": _hook_voice(_hook_text(res, cnt, lang, tpl, seed, key="promo_hooks"),
+                             _hook_note_voice(cnt, tpl, lang, _hook_note(cnt, tpl, lang))),
     }]
     for i, feat in enumerate(features):
         feat["index"] = i

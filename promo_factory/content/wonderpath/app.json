@@ -11,39 +11,64 @@
   "promo": {
     "image": "media/wonderpath/scene-1.jpg",
     "cta": {
-      "ru": "Все главы бесплатно. Ссылка в профиле!",
-      "uk": "Усі розділи безкоштовні. Посилання в профілі!",
-      "en": "All chapters are free. Link in bio!"
+      "ru": "Все главы бесплатно. Ссылка на экране!",
+      "uk": "Усі розділи безкоштовні. Посилання на екрані!",
+      "en": "All chapters free. Link on screen!"
     },
     "cta_voice": {
-      "ru": "Все главы бесплатно. Ссылка в профиле.",
-      "uk": "Усі розділи безкоштовні. Посилання в профілі.",
-      "en": "All chapters are free. Link in bio."
+      "ru": "Все главы бесплатно. Ссылка на экране.",
+      "uk": "Усі розділи безкоштовні. Посилання на екрані.",
+      "en": "All chapters free. Link on screen."
     },
     "hooks": {
       "ru": [
         "Загадка для детей",
         "Вопрос для детей",
         "Проверка для детей",
-        "Загадка на пять секунд"
+        "Загадка для малышей"
       ],
       "uk": [
         "Загадка для дітей",
         "Питання для дітей",
         "Перевірка для дітей",
-        "Загадка на п'ять секунд"
+        "Загадка для малюків"
       ],
       "en": [
         "A riddle for kids",
         "A question for kids",
         "A quick check for kids",
-        "A five-second riddle"
+        "A riddle for little ones"
       ]
     },
     "hook_note": {
       "ru": "Пять секунд на ответ",
       "uk": "П'ять секунд на відповідь",
       "en": "Five seconds to answer"
+    },
+    "hook_note_voice": {
+      "ru": "Пять секунд",
+      "uk": "П'ять секунд",
+      "en": "Five seconds"
+    },
+    "intrigue": {
+      "ru": [
+        "Один ответ верный. Угадаешь?",
+        "Сова знает тайну. А ты?",
+        "Три варианта. Один верный.",
+        "Смотри внимательно — ответ в конце."
+      ],
+      "uk": [
+        "Одна відповідь правильна. Вгадаєш?",
+        "Сова знає таємницю. А ти?",
+        "Три варіанти. Одна правильна.",
+        "Дивись уважно — відповідь наприкінці."
+      ],
+      "en": [
+        "One answer is right. Can you guess?",
+        "The owl knows the secret. Do you?",
+        "Three options. One is right.",
+        "Watch closely — the answer comes last."
+      ]
     }
   },
   "tasks": [
@@ -52,8 +77,8 @@
       "kind": "choice",
       "image": "media/wonderpath/scene-1.jpg",
       "question": {
-        "ru": "Как зовут светлячка из Лунной оранжереи?",
-        "uk": "Як звати світлячка з Місячної оранжереї?",
+        "ru": "Как зовут светлячка?",
+        "uk": "Як звати світлячка?",
         "en": "What is the firefly's name?"
       },
       "options": [
@@ -216,9 +241,9 @@
       "kind": "choice",
       "image": "media/wonderpath/scene-3.jpg",
       "question": {
-        "ru": "Кто ищет потерянные минутки в башне?",
-        "uk": "Хто шукає загублені хвилинки у вежі?",
-        "en": "Who finds the lost minutes?"
+        "ru": "Кто ищет минутки в башне?",
+        "uk": "Хто шукає хвилинки у вежі?",
+        "en": "Who looks for lost minutes?"
       },
       "options": [
         {
