@@ -23,7 +23,7 @@ LANGS = ("ru", "uk", "en")
 
 # Разделы сайта и имена файлов внутри языковой папки.
 GROUPS = ("kids", "tools", "wedding")
-FILES = {"kids": "index.html", "tools": "tools.html", "wedding": "wedding.html"}
+FILES = {"kids": "kids.html", "tools": "tools.html", "wedding": "wedding.html"}
 
 KIDS_SLUGS = {
     "wonderpath", "little-quest-hero", "lunnye-skazki",
@@ -57,6 +57,7 @@ UI = {
             },
         },
         "open": "Открыть",
+        "back": "← Все направления",
         "soon": "Скоро",
         "ask": "По запросу",
         "age": "лет",
@@ -89,6 +90,7 @@ UI = {
             },
         },
         "open": "Відкрити",
+        "back": "← Усі напрямки",
         "soon": "Скоро",
         "ask": "За запитом",
         "age": "років",
@@ -121,6 +123,7 @@ UI = {
             },
         },
         "open": "Open",
+        "back": "← All sections",
         "soon": "Soon",
         "ask": "On request",
         "age": "ages",
@@ -132,6 +135,67 @@ UI = {
             "wedding": "Looking for games for kids?",
         },
         "cross_target": {"kids": "tools", "tools": "kids", "wedding": "kids"},
+    },
+}
+
+
+# Главная — развилка на две половины: детское направление и инструменты для авторов.
+SPLIT = {
+    "ru": {
+        "kicker": {"kids": "Для родителей", "tools": "Для авторов"},
+        "title": {"kids": "Игры и сказки для детей",
+                  "tools": "Инструменты для YouTube и Shorts"},
+        "lead": {"kids": "Квесты, сказки на ночь и истории с заданиями. "
+                         "Открываются в браузере — ставить ничего не нужно.",
+                 "tools": "Публикация видео, нарезка Shorts, поиск свободной ниши "
+                          "и каталоги для тех, кто делает контент."},
+        "bullets": {
+            "kids": ["Возраст от 2 до 12 лет", "Без установки и регистрации",
+                     "Работает на телефоне"],
+            "tools": ["Выкладка на YouTube и в Telegram", "Shorts из длинного видео",
+                      "Поиск ниши и каталоги авторов"],
+        },
+        "cta": {"kids": "Смотреть игры", "tools": "Смотреть инструменты"},
+        "count": "проектов",
+        "weddings": "Свадебные проекты",
+        "lang_name": "Русский",
+    },
+    "uk": {
+        "kicker": {"kids": "Для батьків", "tools": "Для авторів"},
+        "title": {"kids": "Ігри та казки для дітей",
+                  "tools": "Інструменти для YouTube і Shorts"},
+        "lead": {"kids": "Квести, казки на ніч та історії із завданнями. "
+                         "Відкриваються у браузері — ставити нічого не потрібно.",
+                 "tools": "Публікація відео, нарізка Shorts, пошук вільної ніші "
+                          "й каталоги для тих, хто робить контент."},
+        "bullets": {
+            "kids": ["Вік від 2 до 12 років", "Без встановлення та реєстрації",
+                     "Працює на телефоні"],
+            "tools": ["Викладка на YouTube і в Telegram", "Shorts з довгого відео",
+                      "Пошук ніші та каталоги авторів"],
+        },
+        "cta": {"kids": "Дивитися ігри", "tools": "Дивитися інструменти"},
+        "count": "проєктів",
+        "weddings": "Весільні проєкти",
+        "lang_name": "Українська",
+    },
+    "en": {
+        "kicker": {"kids": "For parents", "tools": "For creators"},
+        "title": {"kids": "Games and tales for kids",
+                  "tools": "Tools for YouTube and Shorts"},
+        "lead": {"kids": "Quests, bedtime tales and stories with tasks. "
+                         "They open in a browser — nothing to install.",
+                 "tools": "Publishing, cutting Shorts, finding an open niche "
+                          "and catalogues for people who make content."},
+        "bullets": {
+            "kids": ["Ages 2 to 12", "No install, no sign-up", "Works on a phone"],
+            "tools": ["Publishing to YouTube and Telegram", "Shorts from long video",
+                      "Niche research and creator catalogues"],
+        },
+        "cta": {"kids": "Browse games", "tools": "Browse tools"},
+        "count": "projects",
+        "weddings": "Wedding projects",
+        "lang_name": "English",
     },
 }
 
@@ -156,6 +220,8 @@ body {
   color: #a8adcf; text-decoration: none; white-space: nowrap;
 }
 .tabs a.on { background: #eef0ff; color: #14162a; }
+.back { font-size: 13.5px; color: #8f95bb; text-decoration: none; padding: 8px 0; }
+.back:hover { color: #eef0ff; }
 .langs { display: flex; gap: 8px; }
 .langs a {
   font-size: 13.5px; padding: 6px 11px; border-radius: 999px; text-decoration: none;
@@ -201,6 +267,54 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid #23264a;
 @media (max-width: 420px) {
   .card { padding: 17px 16px 16px 19px; }
   .tabs a { padding: 8px 12px; font-size: 13.5px; }
+}
+"""
+
+
+SPLIT_CSS = """
+body.home { overflow-x: hidden; }
+.split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.side {
+  position: relative; display: flex; align-items: center; text-decoration: none;
+  color: inherit; padding: clamp(28px, 5vw, 76px); transition: filter .18s ease;
+  --accent: #8b78d8;
+}
+.side.kids { background: radial-gradient(130% 95% at 12% 0%, #2b2352 0%, #12121f 62%); }
+.side.tools { background: radial-gradient(130% 95% at 88% 0%, #3c1b1c 0%, #12121f 62%);
+              border-left: 1px solid #2a2d4a; --accent: #ff6b4a; }
+.side:hover { filter: brightness(1.12); }
+.side-inner { max-width: 30em; display: flex; flex-direction: column; gap: 18px; }
+.kicker { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase;
+          color: #959bbf; font-weight: 800; }
+.side h2 { font-size: clamp(26px, 3.4vw, 46px); margin: 0; line-height: 1.08;
+           letter-spacing: -0.02em; }
+.side .side-lead { margin: 0; color: #a8adcf; font-size: clamp(15px, 1.35vw, 17px);
+                   line-height: 1.5; }
+.bullets { list-style: none; margin: 0; padding: 0; display: flex;
+           flex-direction: column; gap: 9px; }
+.bullets li { position: relative; padding-left: 22px; color: #cfd3f5; font-size: 15px; }
+.bullets li::before { content: ""; position: absolute; left: 0; top: 7px; width: 9px;
+                      height: 9px; border-radius: 50%; background: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { font-size: 13px; padding: 5px 10px; border-radius: 999px;
+              border: 1px solid #33375c; color: #b9bde2; background: #171930; }
+.split-cta { margin-top: 4px; font-weight: 800; font-size: 16px; color: #0c0d18;
+             background: var(--accent); padding: 12px 20px; border-radius: 14px;
+             width: fit-content; }
+.home-top { position: fixed; top: 14px; right: 16px; z-index: 5;
+            display: flex; gap: 8px; }
+.home-top a { font-size: 13px; padding: 6px 11px; border-radius: 999px;
+              text-decoration: none; color: #9aa0c4; border: 1px solid #2a2d4a;
+              background: #12121f; }
+.home-top a.on { color: #0c0d18; background: #eef0ff; border-color: #eef0ff; }
+.home-foot { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+             font-size: 13px; z-index: 5; }
+.home-foot a { color: #7f85ab; }
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; }
+  .side { min-height: 50vh; padding: 58px 20px 34px; }
+  .side.tools { border-left: 0; border-top: 1px solid #2a2d4a; }
+  .home-foot { position: static; transform: none; text-align: center; padding: 18px; }
 }
 """
 
@@ -281,6 +395,11 @@ def page_path(lang: str, group: str) -> str:
     return base + FILES[group]
 
 
+def home_path(lang: str) -> str:
+    base = "" if lang == "ru" else f"{lang}/"
+    return base + "index.html"
+
+
 def render_page(lang: str, group: str, groups: dict[str, list[dict]], now: str) -> str:
     ui = UI[lang]
     page = ui["pages"][group]
@@ -319,6 +438,7 @@ def render_page(lang: str, group: str, groups: dict[str, list[dict]], now: str) 
 <body>
 <div class="wrap">
   <nav class="top">
+    <a class="back" href="{rel(self_path, home_path(lang))}">{ui["back"]}</a>
     <div class="tabs">{tabs}</div>
     <div class="langs">{langs}</div>
   </nav>
@@ -329,6 +449,68 @@ def render_page(lang: str, group: str, groups: dict[str, list[dict]], now: str) 
   <div class="grid">{cards}</div>
   {cross}
   <footer>{escape(ui["footer"])} · {escape(ui["updated"])} {escape(now)}</footer>
+</div>
+</body>
+</html>
+"""
+
+
+def short_names(items: list[dict], lang: str) -> list[str]:
+    """Короткие названия для плашек: «YouTube Scheduler — комбайн» → «YouTube Scheduler»."""
+    out = []
+    for res in items:
+        title = pick(res.get("title"), lang)
+        out.append(title.split(" — ")[0].strip())
+    return out
+
+
+def render_home(lang: str, groups: dict[str, list[dict]], now: str) -> str:
+    """Главная: экран, разделённый пополам. Клик по половине — вход в направление."""
+    ui, sp = UI[lang], SPLIT[lang]
+    self_path = home_path(lang)
+
+    def side(group: str) -> str:
+        items = groups[group]
+        bullets = "".join(f"<li>{escape(b)}</li>" for b in sp["bullets"][group])
+        chips = "".join(f"<span>{escape(n)}</span>" for n in short_names(items, lang))
+        return (
+            f'<a class="side {group}" href="{rel(self_path, page_path(lang, group))}" '
+            f'aria-label="{escape(sp["title"][group])}">'
+            '<div class="side-inner">'
+            f'<div class="kicker">{escape(sp["kicker"][group])}</div>'
+            f'<h2>{escape(sp["title"][group])}</h2>'
+            f'<p class="side-lead">{escape(sp["lead"][group])}</p>'
+            f'<ul class="bullets">{bullets}</ul>'
+            f'<div class="chips">{chips}'
+            f'<span>{len(items)} {escape(sp["count"])}</span></div>'
+            f'<div class="split-cta">{escape(sp["cta"][group])} →</div>'
+            "</div></a>"
+        )
+
+    langs = ""
+    for code in LANGS:
+        on = ' class="on"' if code == lang else ""
+        langs += (f'<a href="{rel(self_path, home_path(code))}"{on} '
+                  f'hreflang="{code}">{code.upper()}</a>')
+
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(sp["title"]["kids"])} · {escape(sp["title"]["tools"])}</title>
+<meta name="description" content="{escape(sp["lead"]["kids"])} {escape(sp["lead"]["tools"])}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{escape(sp["title"]["kids"])} / {escape(sp["title"]["tools"])}">
+<meta property="og:description" content="{escape(sp["lead"]["kids"])}">
+<meta name="theme-color" content="#0c0d18">
+<style>{CSS}{SPLIT_CSS}</style>
+</head>
+<body class="home">
+<div class="home-top">{langs}</div>
+<div class="split">{side("kids")}{side("tools")}</div>
+<div class="home-foot">
+  <a href="{rel(self_path, page_path(lang, "wedding"))}">{escape(sp["weddings"])} →</a>
 </div>
 </body>
 </html>
@@ -349,9 +531,13 @@ def main() -> int:
 
     total = 0
     for lang in LANGS:
+        path = out / home_path(lang)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(render_home(lang, groups, now), encoding="utf-8")
+        total += 1
+        print(f"  {path}: главная-развилка")
         for group in GROUPS:
             path = out / page_path(lang, group)
-            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(render_page(lang, group, groups, now), encoding="utf-8")
             total += 1
             print(f"  {path}: {len(groups[group])} карточек")

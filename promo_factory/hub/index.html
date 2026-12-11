@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Игры и сказки для детей</title>
-<meta name="description" content="Открываются в браузере, ставить ничего не нужно. Возраст указан на карточке.">
+<title>Игры и сказки для детей · Инструменты для YouTube и Shorts</title>
+<meta name="description" content="Квесты, сказки на ночь и истории с заданиями. Открываются в браузере — ставить ничего не нужно. Публикация видео, нарезка Shorts, поиск свободной ниши и каталоги для тех, кто делает контент.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Игры и сказки для детей">
-<meta property="og:description" content="Открываются в браузере, ставить ничего не нужно. Возраст указан на карточке.">
+<meta property="og:title" content="Игры и сказки для детей / Инструменты для YouTube и Shorts">
+<meta property="og:description" content="Квесты, сказки на ночь и истории с заданиями. Открываются в браузере — ставить ничего не нужно.">
 <meta name="theme-color" content="#0c0d18">
 <style>
 :root { color-scheme: dark; }
@@ -30,6 +30,8 @@ body {
   color: #a8adcf; text-decoration: none; white-space: nowrap;
 }
 .tabs a.on { background: #eef0ff; color: #14162a; }
+.back { font-size: 13.5px; color: #8f95bb; text-decoration: none; padding: 8px 0; }
+.back:hover { color: #eef0ff; }
 .langs { display: flex; gap: 8px; }
 .langs a {
   font-size: 13.5px; padding: 6px 11px; border-radius: 999px; text-decoration: none;
@@ -76,21 +78,58 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid #23264a;
   .card { padding: 17px 16px 16px 19px; }
   .tabs a { padding: 8px 12px; font-size: 13.5px; }
 }
+
+body.home { overflow-x: hidden; }
+.split { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; }
+.side {
+  position: relative; display: flex; align-items: center; text-decoration: none;
+  color: inherit; padding: clamp(28px, 5vw, 76px); transition: filter .18s ease;
+  --accent: #8b78d8;
+}
+.side.kids { background: radial-gradient(130% 95% at 12% 0%, #2b2352 0%, #12121f 62%); }
+.side.tools { background: radial-gradient(130% 95% at 88% 0%, #3c1b1c 0%, #12121f 62%);
+              border-left: 1px solid #2a2d4a; --accent: #ff6b4a; }
+.side:hover { filter: brightness(1.12); }
+.side-inner { max-width: 30em; display: flex; flex-direction: column; gap: 18px; }
+.kicker { font-size: 12.5px; letter-spacing: .16em; text-transform: uppercase;
+          color: #959bbf; font-weight: 800; }
+.side h2 { font-size: clamp(26px, 3.4vw, 46px); margin: 0; line-height: 1.08;
+           letter-spacing: -0.02em; }
+.side .side-lead { margin: 0; color: #a8adcf; font-size: clamp(15px, 1.35vw, 17px);
+                   line-height: 1.5; }
+.bullets { list-style: none; margin: 0; padding: 0; display: flex;
+           flex-direction: column; gap: 9px; }
+.bullets li { position: relative; padding-left: 22px; color: #cfd3f5; font-size: 15px; }
+.bullets li::before { content: ""; position: absolute; left: 0; top: 7px; width: 9px;
+                      height: 9px; border-radius: 50%; background: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { font-size: 13px; padding: 5px 10px; border-radius: 999px;
+              border: 1px solid #33375c; color: #b9bde2; background: #171930; }
+.split-cta { margin-top: 4px; font-weight: 800; font-size: 16px; color: #0c0d18;
+             background: var(--accent); padding: 12px 20px; border-radius: 14px;
+             width: fit-content; }
+.home-top { position: fixed; top: 14px; right: 16px; z-index: 5;
+            display: flex; gap: 8px; }
+.home-top a { font-size: 13px; padding: 6px 11px; border-radius: 999px;
+              text-decoration: none; color: #9aa0c4; border: 1px solid #2a2d4a;
+              background: #12121f; }
+.home-top a.on { color: #0c0d18; background: #eef0ff; border-color: #eef0ff; }
+.home-foot { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+             font-size: 13px; z-index: 5; }
+.home-foot a { color: #7f85ab; }
+@media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; }
+  .side { min-height: 50vh; padding: 58px 20px 34px; }
+  .side.tools { border-left: 0; border-top: 1px solid #2a2d4a; }
+  .home-foot { position: static; transform: none; text-align: center; padding: 18px; }
+}
 </style>
 </head>
-<body>
-<div class="wrap">
-  <nav class="top">
-    <div class="tabs"><a href="index.html" class="on">Детям</a><a href="tools.html">Авторам</a><a href="wedding.html">Свадьбы</a></div>
-    <div class="langs"><a href="index.html" class="on" hreflang="ru">RU</a><a href="uk/index.html" hreflang="uk">UK</a><a href="en/index.html" hreflang="en">EN</a></div>
-  </nav>
-  <header>
-    <h1>Игры и сказки для детей</h1>
-    <p class="lead">Открываются в браузере, ставить ничего не нужно. Возраст указан на карточке.</p>
-  </header>
-  <div class="grid"><article class="card" style="--accent:#8b78d8"><h3>Тропа Чудес</h3><p>дети 4–9 лет и их родители</p><div class="meta"><span class="badge">4–9 лет</span></div><a class="go" href="https://wonderpath-quest.vercel.app" target="_blank" rel="noopener">Открыть →</a></article><article class="card" style="--accent:#4aa96c"><h3>Маленький Герой</h3><p>дети 5–9 лет и их родители</p><div class="meta"><span class="badge">5–9 лет</span></div><a class="go" href="https://little-quest-hero.vercel.app" target="_blank" rel="noopener">Открыть →</a></article><article class="card" style="--accent:#5b6ee1"><h3>Лунные сказки</h3><p>родители детей 3–7 лет</p><div class="meta"><span class="badge">3–7 лет</span></div><a class="go" href="https://lunnye-skazki.vercel.app" target="_blank" rel="noopener">Открыть →</a></article><article class="card" style="--accent:#2f3b6e"><h3>Сонный Шёпот</h3><p>родители детей 2–7 лет</p><div class="meta"><span class="badge">2–7 лет</span><span class="badge soon">Скоро</span></div><div class="na">Скоро</div></article><article class="card" style="--accent:#f59e0b"><h3>TaleNook</h3><p>родители детей 3–10 лет</p><div class="meta"><span class="badge">3–10 лет</span></div><a class="go" href="https://talenook.vercel.app" target="_blank" rel="noopener">Открыть →</a></article><article class="card" style="--accent:#22c55e"><h3>KiddoLearn Online</h3><p>родители детей 5–12 лет</p><div class="meta"><span class="badge">5–12 лет</span></div><a class="go" href="https://kiddolearn-online.vercel.app" target="_blank" rel="noopener">Открыть →</a></article></div>
-  <p class="cross">Ищете инструменты для авторов? <a href="tools.html">Авторам →</a></p>
-  <footer>Все проекты в одном месте. · Обновлено 11.12.2026</footer>
+<body class="home">
+<div class="home-top"><a href="index.html" class="on" hreflang="ru">RU</a><a href="uk/index.html" hreflang="uk">UK</a><a href="en/index.html" hreflang="en">EN</a></div>
+<div class="split"><a class="side kids" href="kids.html" aria-label="Игры и сказки для детей"><div class="side-inner"><div class="kicker">Для родителей</div><h2>Игры и сказки для детей</h2><p class="side-lead">Квесты, сказки на ночь и истории с заданиями. Открываются в браузере — ставить ничего не нужно.</p><ul class="bullets"><li>Возраст от 2 до 12 лет</li><li>Без установки и регистрации</li><li>Работает на телефоне</li></ul><div class="chips"><span>Тропа Чудес</span><span>Маленький Герой</span><span>Лунные сказки</span><span>Сонный Шёпот</span><span>TaleNook</span><span>KiddoLearn Online</span><span>6 проектов</span></div><div class="split-cta">Смотреть игры →</div></div></a><a class="side tools" href="tools.html" aria-label="Инструменты для YouTube и Shorts"><div class="side-inner"><div class="kicker">Для авторов</div><h2>Инструменты для YouTube и Shorts</h2><p class="side-lead">Публикация видео, нарезка Shorts, поиск свободной ниши и каталоги для тех, кто делает контент.</p><ul class="bullets"><li>Выкладка на YouTube и в Telegram</li><li>Shorts из длинного видео</li><li>Поиск ниши и каталоги авторов</li></ul><div class="chips"><span>YouTube Scheduler</span><span>KoShorts</span><span>NicheRadar</span><span>CreatorDirectory</span><span>ContentFactory Hub</span><span>5 проектов</span></div><div class="split-cta">Смотреть инструменты →</div></div></a></div>
+<div class="home-foot">
+  <a href="wedding.html">Свадебные проекты →</a>
 </div>
 </body>
 </html>

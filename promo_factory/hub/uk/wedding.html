@@ -30,6 +30,8 @@ body {
   color: #a8adcf; text-decoration: none; white-space: nowrap;
 }
 .tabs a.on { background: #eef0ff; color: #14162a; }
+.back { font-size: 13.5px; color: #8f95bb; text-decoration: none; padding: 8px 0; }
+.back:hover { color: #eef0ff; }
 .langs { display: flex; gap: 8px; }
 .langs a {
   font-size: 13.5px; padding: 6px 11px; border-radius: 999px; text-decoration: none;
@@ -81,7 +83,8 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid #23264a;
 <body>
 <div class="wrap">
   <nav class="top">
-    <div class="tabs"><a href="index.html">Дітям</a><a href="tools.html">Авторам</a><a href="wedding.html" class="on">Весілля</a></div>
+    <a class="back" href="index.html">← Усі напрямки</a>
+    <div class="tabs"><a href="kids.html">Дітям</a><a href="tools.html">Авторам</a><a href="wedding.html" class="on">Весілля</a></div>
     <div class="langs"><a href="../wedding.html" hreflang="ru">RU</a><a href="wedding.html" class="on" hreflang="uk">UK</a><a href="../en/wedding.html" hreflang="en">EN</a></div>
   </nav>
   <header>
@@ -89,7 +92,7 @@ footer { margin-top: 44px; padding-top: 18px; border-top: 1px solid #23264a;
     <p class="lead">Каталог майданчиків і підрядників для підготовки до весілля.</p>
   </header>
   <div class="grid"><article class="card" style="--accent:#e11d48"><h3>WedWonders</h3><p>пари, які готують весілля</p><div class="meta"><span class="badge soon">Скоро</span></div><div class="na">Скоро</div></article></div>
-  <p class="cross">Шукаєте ігри для дітей? <a href="index.html">Дітям →</a></p>
+  <p class="cross">Шукаєте ігри для дітей? <a href="kids.html">Дітям →</a></p>
   <footer>Усі проєкти в одному місці. · Оновлено 11.12.2026</footer>
 </div>
 </body>
