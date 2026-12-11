@@ -13,9 +13,9 @@
     "Here is what «{title}» does — in fifteen seconds",
     "The short version: «{title}»"
   ],
-  "cta_kids": "All levels free. Link on screen!",
+  "cta_kids": "Free. Link on screen!",
   "cta_adult": "Link on screen — opens on your phone.",
-  "cta_voice_kids": "All free. Link on screen.",
+  "cta_voice_kids": "The game is free. Link on screen.",
   "cta_voice_adult": "Link on screen, opens on your phone.",
   "hashtags_kids": [
     "#kidsactivities",
@@ -34,7 +34,7 @@
   "desc_quiz_adult": "«{question}»\nTest yourself — the answer is in the video.",
   "desc_promo": "The short version: what «{app}» does and why parents like it.",
   "desc_promo_adult": "In half a minute: what «{app}» does and who it helps.",
-  "desc_link": "Link: {link}",
+  "desc_link": "Site: {link}",
   "hook_note": "Five seconds to answer",
   "age_line": "kids {age}",
   "hook_note_voice": "Five seconds"

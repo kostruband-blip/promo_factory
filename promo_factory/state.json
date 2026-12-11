@@ -5,12 +5,13 @@
     "wonderpath:chapters:ru",
     "wonderpath:keeper:en",
     "wonderpath:chapters:en",
-    "wonderpath:clockwood:ru"
+    "wonderpath:clockwood:ru",
+    "wonderpath:paths:ru"
   ],
   "used": {
-    "wonderpath": 11
+    "wonderpath": 12
   },
-  "updated": "2026-12-11T09:15:37Z",
+  "updated": "2026-12-11T10:05:19Z",
   "history": {
     "wonderpath:lumy:ru": {
       "file": "out/wonderpath-lumy-ru-20261210-223933.mp4",
@@ -35,6 +36,10 @@
     "wonderpath:clockwood:ru": {
       "file": "out/wonderpath-clockwood-ru-20261211-090800.mp4",
       "at": "2026-12-11T09:08:27Z"
+    },
+    "wonderpath:paths:ru": {
+      "file": "out/wonderpath-paths-ru-20261211-100358.mp4",
+      "at": "2026-12-11T10:05:19Z"
     }
   }
 }
