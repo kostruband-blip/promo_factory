@@ -16,7 +16,7 @@ def templates(lang: str) -> dict:
     data.setdefault("label_question", "Вопрос")
     data.setdefault("label_answer", "Правильный ответ")
     data.setdefault("hooks", [])
-    data.setdefault("cta", "Ссылка в профиле!")
+    data.setdefault("cta", "Ссылка на экране!")
     data.setdefault("hashtags", [])
     return data
 
@@ -100,7 +100,7 @@ def cta_text(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
     if own:
         return fonts.clean_text(own)
     key = "cta_kids" if res.get("age") else "cta_adult"
-    return fonts.clean_text(tpl.get(key) or tpl.get("cta") or "Ссылка в профиле!")
+    return fonts.clean_text(tpl.get(key) or tpl.get("cta") or "Ссылка на экране!")
 
 
 def cta_voice(res: dict, cnt: dict, tpl: dict, lang: str) -> str:

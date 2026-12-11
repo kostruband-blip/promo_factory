@@ -42,21 +42,30 @@ def run_ffmpeg(args: list[str], workdir: Path, step: str = "ffmpeg") -> None:
 
 def scene_segment(png: str, duration: float, out: str, workdir: Path,
                   zoom_in: bool = True) -> None:
-    """Один кадр → видео нужной длины с медленным зумом (кадр не статичен)."""
+    """Один кадр → видео нужной длины с медленным зумом без дрожания.
+
+    Кадр подаётся ОДИН раз: zoompan сам разворачивает его в N кадров и считает
+    масштаб по номеру кадра (on/N) — монотонно, без пересчёта с нуля на каждом шаге.
+    Раньше сюда шла зацикленная картинка с d=1: масштаб начинался заново каждый кадр,
+    отсюда было видимое подёргивание. Плюс источник увеличен втрое — округление
+    до целого пикселя на выходе даёт шаг меньше одного пикселя.
+    """
+    frames = max(2, int(round(duration * 30)))
     if zoom_in:
-        zoom = "min(1.0+0.00038*on,1.09)"
+        zoom = f"1.0+0.09*on/{frames}"
     else:
-        zoom = "max(1.09-0.00038*on,1.0)"
+        zoom = f"1.09-0.09*on/{frames}"
     fade_out = max(0.0, duration - 0.20)
     vf = (
-        "scale=1296:2304,"
-        f"zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,"
+        "scale=3240:5760:flags=lanczos,"
+        f"zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        f":d={frames}:s=1080x1920:fps=30,"
         f"fade=t=in:st=0:d=0.18,fade=t=out:st={fade_out:.2f}:d=0.20,"
         "format=yuv420p"
     )
     run_ffmpeg([
-        "-loop", "1", "-framerate", "30", "-i", png,
-        "-t", f"{duration:.3f}",
+        "-i", png,
+        "-frames:v", str(frames),
         "-vf", vf, "-r", "30",
         "-c:v", "libx264", "-preset", PRESET, "-crf", CRF, "-pix_fmt", "yuv420p",
         "-an", out,
