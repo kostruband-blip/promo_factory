@@ -21,9 +21,24 @@
       "en": "All chapters are free. Link in bio."
     },
     "hooks": {
-      "ru": "Загадка для детей",
-      "uk": "Загадка для дітей",
-      "en": "A riddle for kids"
+      "ru": [
+        "Загадка для детей",
+        "Вопрос для детей",
+        "Проверка для детей",
+        "Загадка на пять секунд"
+      ],
+      "uk": [
+        "Загадка для дітей",
+        "Питання для дітей",
+        "Перевірка для дітей",
+        "Загадка на п'ять секунд"
+      ],
+      "en": [
+        "A riddle for kids",
+        "A question for kids",
+        "A quick check for kids",
+        "A five-second riddle"
+      ]
     },
     "hook_note": {
       "ru": "Пять секунд на ответ",
@@ -235,6 +250,293 @@
         "ru": "Она носит часы на панцире.",
         "uk": "Вона носить годинник на панцирі.",
         "en": "She carries a clock."
+      }
+    },
+    {
+      "id": "lantern",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-2.jpg",
+      "question": {
+        "ru": "Что в руке у девочки?",
+        "uk": "Що в руці в дівчинки?",
+        "en": "What is in the girl's hand?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Фонарик",
+            "uk": "Ліхтарик",
+            "en": "A lantern"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Корзинка",
+            "uk": "Кошик",
+            "en": "A basket"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Зонтик",
+            "uk": "Парасолька",
+            "en": "An umbrella"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Он светит в темноте.",
+        "uk": "Він світить у темряві.",
+        "en": "It lights the dark path."
+      }
+    },
+    {
+      "id": "owl_night",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-3.jpg",
+      "question": {
+        "ru": "Когда просыпается сова?",
+        "uk": "Коли прокидається сова?",
+        "en": "When does the owl wake up?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Ночью",
+            "uk": "Уночі",
+            "en": "At night"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Утром",
+            "uk": "Вранці",
+            "en": "In the morning"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "В полдень",
+            "uk": "Опівдні",
+            "en": "At noon"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Совы бодрствуют в темноте.",
+        "uk": "Сови бадьорі в темряві.",
+        "en": "Owls are awake in the dark."
+      }
+    },
+    {
+      "id": "firefly_light",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-1.jpg",
+      "question": {
+        "ru": "Чем светлячок помогает в пути?",
+        "uk": "Чим світлячок допомагає в дорозі?",
+        "en": "How does the firefly help?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Своим огоньком",
+            "uk": "Своїм вогником",
+            "en": "With its light"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Песней",
+            "uk": "Піснею",
+            "en": "With a song"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Ветром",
+            "uk": "Вітром",
+            "en": "With wind"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Он указывает дорогу.",
+        "uk": "Він указує шлях.",
+        "en": "It shows the way."
+      }
+    },
+    {
+      "id": "kindness",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-4.jpg",
+      "question": {
+        "ru": "Как герои решают споры?",
+        "uk": "Як герої розв'язують спори?",
+        "en": "How do the heroes settle arguments?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Договариваются",
+            "uk": "Домовляються",
+            "en": "They talk it out"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Кричат",
+            "uk": "Кричать",
+            "en": "They shout"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Убегают",
+            "uk": "Тікати",
+            "en": "They run away"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Доброта важнее победы.",
+        "uk": "Доброта важливіша за перемогу.",
+        "en": "Kindness beats winning."
+      }
+    },
+    {
+      "id": "seed",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-2.jpg",
+      "question": {
+        "ru": "Что нужно звёздному семечку?",
+        "uk": "Що потрібно зоряній насінині?",
+        "en": "What does the star seed need?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Забота и свет",
+            "uk": "Турбота і світло",
+            "en": "Care and light"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Холод и ветер",
+            "uk": "Холод і вітер",
+            "en": "Cold and wind"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Тишина",
+            "uk": "Тиша",
+            "en": "Silence"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Так оно прорастает.",
+        "uk": "Так воно проростає.",
+        "en": "That is how it sprouts."
+      }
+    },
+    {
+      "id": "courage",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-3.jpg",
+      "question": {
+        "ru": "Какая дорожка учит смелости?",
+        "uk": "Яка стежка вчить сміливості?",
+        "en": "Which path teaches courage?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Смелость",
+            "uk": "Сміливість",
+            "en": "Courage"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Тишина",
+            "uk": "Тиша",
+            "en": "Silence"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Покой",
+            "uk": "Спокій",
+            "en": "Calm"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Это шаг вперёд.",
+        "uk": "Це крок уперед.",
+        "en": "It is a step forward."
+      }
+    },
+    {
+      "id": "dome",
+      "kind": "choice",
+      "image": "media/wonderpath/scene-1.jpg",
+      "question": {
+        "ru": "Что накрывает оранжерею?",
+        "uk": "Що накриває оранжерею?",
+        "en": "What covers the greenhouse?"
+      },
+      "options": [
+        {
+          "text": {
+            "ru": "Стеклянный купол",
+            "uk": "Скляний купол",
+            "en": "A glass dome"
+          },
+          "correct": true
+        },
+        {
+          "text": {
+            "ru": "Одеяло",
+            "uk": "Ковдра",
+            "en": "A blanket"
+          },
+          "correct": false
+        },
+        {
+          "text": {
+            "ru": "Листья",
+            "uk": "Листя",
+            "en": "Leaves"
+          },
+          "correct": false
+        }
+      ],
+      "explain": {
+        "ru": "Он держит тепло.",
+        "uk": "Він тримає тепло.",
+        "en": "It keeps the warmth."
       }
     }
   ]

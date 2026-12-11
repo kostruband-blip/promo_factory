@@ -20,12 +20,24 @@ def templates(lang: str) -> dict:
     return data
 
 
+def _own_hook(cnt: dict, lang: str, seed: str) -> str:
+    """Хук из контента ресурса; список вариантов выбирается по seed (стабильно для задания)."""
+    hooks = (cnt.get("promo") or {}).get("hooks") or {}
+    if not isinstance(hooks, dict):
+        return ""
+    raw = hooks.get(lang)
+    if isinstance(raw, list) and raw:
+        return fonts.clean_text(random.Random(seed).choice(raw))
+    if isinstance(raw, str):
+        return fonts.clean_text(raw)
+    return ""
+
+
 def _hook_text(res: dict, cnt: dict, lang: str, tpl: dict, seed: str,
                key: str = "hooks") -> str:
-    hooks = (cnt.get("promo") or {}).get("hooks") or {}
-    own = content.pick_lang(hooks, lang)
-    if isinstance(hooks, dict) and own:
-        return fonts.clean_text(own)
+    own = _own_hook(cnt, lang, seed)
+    if own:
+        return own
     options = tpl.get(key) or tpl.get("hooks") or ["Проверь себя за 5 секунд!"]
     rnd = random.Random(seed)
     text = rnd.choice(options)
