@@ -63,6 +63,86 @@ def pick_music(explicit: str | None) -> Path | None:
     return None
 
 
+# Порядок сжатия: сначала паузы, таймер трогаем в последнюю очередь —
+# ребёнку нужно время на размышление.
+_SCHEDULE_STEPS = [
+    {"hook_pad": 0.7, "q_lead": 0.4, "q_tail": 0.5, "answer_pad": 1.2,
+     "cta_pad": 1.0, "feature_pad": 0.5, "timer": config.TIMER_SECONDS},
+    {"hook_pad": 0.5, "q_lead": 0.35, "q_tail": 0.35, "answer_pad": 0.9,
+     "cta_pad": 0.8, "feature_pad": 0.45, "timer": config.TIMER_SECONDS},
+    {"hook_pad": 0.4, "q_lead": 0.3, "q_tail": 0.25, "answer_pad": 0.6,
+     "cta_pad": 0.6, "feature_pad": 0.35, "timer": config.TIMER_SECONDS},
+    {"hook_pad": 0.3, "q_lead": 0.25, "q_tail": 0.2, "answer_pad": 0.4,
+     "cta_pad": 0.4, "feature_pad": 0.3, "timer": 4.5},
+    {"hook_pad": 0.3, "q_lead": 0.2, "q_tail": 0.15, "answer_pad": 0.3,
+     "cta_pad": 0.3, "feature_pad": 0.25, "timer": 3.5},
+    {"hook_pad": 0.25, "q_lead": 0.15, "q_tail": 0.1, "answer_pad": 0.25,
+     "cta_pad": 0.25, "feature_pad": 0.2, "timer": 3.0},
+]
+
+
+def synth_scene(scene: dict, index: int, work: Path, lang: str, args) -> tuple[float, dict]:
+    """Озвучивает один кадр и печатает, что получилось."""
+    audio = work / f"voice_{index}.mp3"
+    result = tts.synthesize(scene.get("voice", ""), lang, audio,
+                            voice_index=args.voice, allow_fallback=args.tts_fallback,
+                            attempts=args.tts_retries)
+    voice_name = result.get("voice", "")
+    tries_note = f", попыток: {result['attempts']}" if result.get("attempts", 1) > 1 else ""
+    tag = " (без голоса — запасной режим)" if result["fallback"] else f" [{voice_name}{tries_note}]"
+    print(f"   кадр {index + 1}: {human(result['duration'])}{tag}")
+    return result["duration"], {"path": audio, "words": result["words"], "fallback": result["fallback"]}
+
+
+def synthesize_all(scenes: list[dict], lang: str, work: Path, args) -> tuple[list[float], list[dict]]:
+    durations: list[float] = []
+    tracks: list[dict] = []
+    for i, scene in enumerate(scenes):
+        if i:
+            time.sleep(config.TTS_SCENE_PAUSE)      # мягче для сервиса, меньше обрывов
+        duration, track = synth_scene(scene, i, work, lang, args)
+        durations.append(duration)
+        tracks.append(track)
+    return durations, tracks
+
+
+def fit_speech(scenes: list[dict], durations: list[float], tracks: list[dict],
+               lang: str, work: Path, args) -> None:
+    """Второй проход: если по ФАКТИЧЕСКИМ секундам не влезаем в лимит — подрезаем озвучку.
+
+    Подрезаем только то, что читает голос; тексты на экране не меняются.
+    Пересинтезируем лишь изменённые кадры, а не все.
+    """
+    for step in ("hook_note", "cta_short"):
+        if planned_total(scenes, durations) <= config.VIDEO_MAX:
+            return
+        index, note = plan_mod.trim_step(scenes, step, lang)
+        if index is None:
+            continue
+        print(f"   не влезли в {config.VIDEO_MAX:.0f} с — {note}, озвучиваю кадр {index + 1} заново")
+        time.sleep(config.TTS_SCENE_PAUSE)
+        durations[index], tracks[index] = synth_scene(scenes[index], index, work, lang, args)
+
+
+def planned_total(scenes: list[dict], voice_durations: list[float]) -> float:
+    """Длительность при самых щедрых паузах и таймере 5 с — без всякого сжатия."""
+    gaps = _SCHEDULE_STEPS[0]
+    total = 0.0
+    for scene, voice in zip(scenes, voice_durations):
+        kind = scene["kind"]
+        if kind == "hook":
+            total += max(2.6, voice + gaps["hook_pad"])
+        elif kind == "question":
+            total += voice + gaps["q_lead"] + gaps["timer"] + gaps["q_tail"]
+        elif kind == "answer":
+            total += voice + gaps["answer_pad"]
+        elif kind == "feature":
+            total += max(2.4, voice + gaps["feature_pad"])
+        else:
+            total += max(2.6, voice + gaps["cta_pad"])
+    return total
+
+
 def schedule(scenes: list[dict], voice_durations: list[float]) -> tuple[list[float], dict]:
     """Раскладывает кадры по времени и укладывает ролик в 15–25 секунд.
 
@@ -89,22 +169,7 @@ def schedule(scenes: list[dict], voice_durations: list[float]) -> tuple[list[flo
             durations.append(round(duration, 3))
         return durations, timer
 
-    # Порядок сжатия: сначала паузы, таймер трогаем в последнюю очередь —
-    # ребёнку нужно время на размышление.
-    steps = [
-        {"hook_pad": 0.7, "q_lead": 0.4, "q_tail": 0.5, "answer_pad": 1.2,
-         "cta_pad": 1.0, "feature_pad": 0.5, "timer": config.TIMER_SECONDS},
-        {"hook_pad": 0.5, "q_lead": 0.35, "q_tail": 0.35, "answer_pad": 0.9,
-         "cta_pad": 0.8, "feature_pad": 0.45, "timer": config.TIMER_SECONDS},
-        {"hook_pad": 0.4, "q_lead": 0.3, "q_tail": 0.25, "answer_pad": 0.6,
-         "cta_pad": 0.6, "feature_pad": 0.35, "timer": config.TIMER_SECONDS},
-        {"hook_pad": 0.3, "q_lead": 0.25, "q_tail": 0.2, "answer_pad": 0.4,
-         "cta_pad": 0.4, "feature_pad": 0.3, "timer": 4.5},
-        {"hook_pad": 0.3, "q_lead": 0.2, "q_tail": 0.15, "answer_pad": 0.3,
-         "cta_pad": 0.3, "feature_pad": 0.25, "timer": 3.5},
-        {"hook_pad": 0.25, "q_lead": 0.15, "q_tail": 0.1, "answer_pad": 0.25,
-         "cta_pad": 0.25, "feature_pad": 0.2, "timer": 3.0},
-    ]
+    steps = _SCHEDULE_STEPS
 
     durations, timer = calc(steps[0])
     total = sum(durations)
@@ -191,11 +256,8 @@ def build(args: argparse.Namespace) -> int:
             )
 
     scenes = plan_mod.build(res, cnt, args.template, task, lang)
-    scenes, slims = plan_mod.slim(scenes, lang)
     ctx = plan_mod.ctx_for(res, lang)
     print_plan(res, task, scenes, lang, args.template)
-    for note in slims:
-        print(f"Озвучка подрезана: {note}")
 
     social = publish.build(res, cnt, lang, task, args.template, plan_mod.templates(lang))
     print("Текст для соцсетей:")
@@ -218,23 +280,8 @@ def build(args: argparse.Namespace) -> int:
     work.mkdir(parents=True, exist_ok=True)
 
     print("1/6 Озвучка…")
-    voice_durations: list[float] = []
-    word_tracks: list[dict] = []
-    for i, scene in enumerate(scenes):
-        audio = work / f"voice_{i}.mp3"
-        if i:
-            time.sleep(config.TTS_SCENE_PAUSE)      # мягче для сервиса, меньше обрывов
-        result = tts.synthesize(scene.get("voice", ""), lang, audio,
-                                voice_index=args.voice, allow_fallback=args.tts_fallback,
-                                attempts=args.tts_retries)
-        voice_durations.append(result["duration"])
-        word_tracks.append({"path": audio, "words": result["words"], "fallback": result["fallback"]})
-        voice_name = result.get("voice", "")
-        tries_note = ""
-        if result.get("attempts", 1) > 1:
-            tries_note = f", попыток: {result['attempts']}"
-        print(f"   кадр {i + 1}: {human(result['duration'])}"
-              f"{' (без голоса — запасной режим)' if result['fallback'] else f' [{voice_name}{tries_note}]'}")
+    voice_durations, word_tracks = synthesize_all(scenes, lang, work, args)
+    fit_speech(scenes, voice_durations, word_tracks, lang, work, args)
     if any(t["fallback"] for t in word_tracks):
         print("   ! Голос недоступен: собрано без озвучки. На сервере Oracle будет настоящий голос.")
 

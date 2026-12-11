@@ -193,40 +193,29 @@ def build_promo_plan(res: dict, cnt: dict, lang: str) -> list[dict]:
     return scenes
 
 
-# Сколько слов речи влезает в ролик при таймере 5 секунд (замеры на реальных голосах).
-WORD_BUDGET = {"ru": 22, "uk": 22, "en": 22}
 CTA_SHORT = {"ru": "Ссылка в профиле.", "uk": "Посилання в профілі.", "en": "Link in bio."}
 
 
-def slim(scenes: list[dict], lang: str) -> tuple[list[dict], list[str]]:
-    """Подрезает озвучку до бюджета ДО синтеза, чтобы таймер не пришлось сжимать.
+def trim_step(scenes: list[dict], kind: str, lang: str) -> tuple[int | None, str]:
+    """Один шаг подрезки озвучки после замера фактических секунд.
 
-    Порядок: сначала убираем подпись хука из голоса (на экране она остаётся),
-    затем сокращаем призыв. Тексты на экране не меняются.
+    Возвращает (номер кадра, пояснение) или (None, "") если подрезать больше нечего.
+    Текст на экране не меняется — только то, что читает голос.
     """
-    notes: list[str] = []
-    budget = WORD_BUDGET.get(lang, 23)
-
-    def words() -> int:
-        return sum(len(s.get("voice", "").split()) for s in scenes)
-
-    if words() <= budget:
-        return scenes, notes
-
-    for scene in scenes:
-        if scene["kind"] == "hook" and scene.get("note"):
-            scene["voice"] = scene.get("title", "")
-            notes.append("подпись хука звучит только на экране")
-            break
-    if words() <= budget:
-        return scenes, notes
-
-    for scene in scenes:
-        if scene["kind"] == "cta" and len(scene.get("voice", "").split()) > 3:
-            scene["voice"] = CTA_SHORT.get(lang, scene["voice"])
-            notes.append("призыв озвучен коротко")
-            break
-    return scenes, notes
+    if kind == "hook_note":
+        for i, scene in enumerate(scenes):
+            if scene["kind"] == "hook" and scene.get("note"):
+                voice = scene.get("voice", "")
+                if voice and voice != scene.get("title"):
+                    scene["voice"] = scene.get("title", "")
+                    return i, "подпись хука звучит только на экране"
+        return None, ""
+    if kind == "cta_short":
+        for i, scene in enumerate(scenes):
+            if scene["kind"] == "cta" and len(scene.get("voice", "").split()) > 3:
+                scene["voice"] = CTA_SHORT.get(lang, scene["voice"])
+                return i, "призыв озвучен коротко"
+    return None, ""
 
 
 def build(res: dict, cnt: dict, template: str, task: dict | None, lang: str) -> list[dict]:

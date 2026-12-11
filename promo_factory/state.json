@@ -3,12 +3,13 @@
     "wonderpath:lumy:ru",
     "wonderpath:keeper:ru",
     "wonderpath:chapters:ru",
-    "wonderpath:keeper:en"
+    "wonderpath:keeper:en",
+    "wonderpath:chapters:en"
   ],
   "used": {
-    "wonderpath": 5
+    "wonderpath": 7
   },
-  "updated": "2026-12-11T08:57:16Z",
+  "updated": "2026-12-11T09:02:34Z",
   "history": {
     "wonderpath:lumy:ru": {
       "file": "out/wonderpath-lumy-ru-20261210-223933.mp4",
@@ -19,12 +20,16 @@
       "at": "2026-12-11T08:56:50Z"
     },
     "wonderpath:chapters:ru": {
-      "file": "out/wonderpath-chapters-ru-20261211-084812.mp4",
-      "at": "2026-12-11T08:49:06Z"
+      "file": "out/wonderpath-chapters-ru-20261211-090143.mp4",
+      "at": "2026-12-11T09:02:09Z"
     },
     "wonderpath:keeper:en": {
       "file": "out/wonderpath-keeper-en-20261211-085650.mp4",
       "at": "2026-12-11T08:57:16Z"
+    },
+    "wonderpath:chapters:en": {
+      "file": "out/wonderpath-chapters-en-20261211-090209.mp4",
+      "at": "2026-12-11T09:02:34Z"
     }
   }
 }
