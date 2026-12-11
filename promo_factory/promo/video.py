@@ -1,6 +1,7 @@
 """Сборка видео: слайд-кадры с плавным зумом, голос, музыка, субтитры, полоска-таймер."""
 from __future__ import annotations
 
+import math
 import shutil
 import subprocess
 from pathlib import Path
@@ -69,13 +70,83 @@ def concat_video(segments: list[str], out: str, workdir: Path) -> None:
                 "-c", "copy", out], workdir, step="склейка кадров")
 
 
-def voice_track(voices: list[str], durations: list[float], out: str, workdir: Path) -> None:
-    """Каждую реплику подгоняем точно под длину её кадра и склеиваем в одну дорожку."""
+def _tone(freq: float, dur: float, amp: float, attack: float, release: float,
+          rate: int = 44100) -> list[float]:
+    """Мягкий тон с плавным входом и затуханием — без щелчков."""
+    n = int(dur * rate)
+    attack_n = max(1, int(attack * rate))
+    out = []
+    for i in range(n):
+        t = i / rate
+        env = 1.0
+        if i < attack_n:
+            env = i / attack_n
+        tail = (n - i) / rate
+        if tail < release:
+            env *= max(0.0, tail / release)
+        out.append(amp * env * math.sin(2 * math.pi * freq * t))
+    return out
+
+
+def sfx_track(path: Path, total: float, *, timer: tuple[float, float] | None = None,
+              reveal: float | None = None, rate: int = 44100) -> str | None:
+    """Тиканье на таймере и мягкий сигнал в момент разгадки.
+
+    Возвращает путь к готовому wav или None, если добавлять нечего.
+    """
+    if not timer and reveal is None:
+        return None
+    length = max(1, int(total * rate))
+    buf = [0.0] * length
+
+    def place(samples: list[float], at: float) -> None:
+        start = int(at * rate)
+        for i, value in enumerate(samples):
+            j = start + i
+            if 0 <= j < length:
+                buf[j] += value
+
+    if timer:
+        start, end = timer
+        count = max(1, min(5, int(round(end - start))))
+        step = (end - start) / count
+        for k in range(count):
+            place(_tone(1080.0, 0.045, 0.11, 0.004, 0.03), start + 0.1 + k * step)
+
+    if reveal is not None:
+        place(_tone(660.0, 0.34, 0.13, 0.01, 0.25), reveal + 0.55)
+        place(_tone(990.0, 0.30, 0.10, 0.01, 0.22), reveal + 0.62)
+
+    import wave as wave_mod
+    with wave_mod.open(str(path), "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(rate)
+        frames = bytearray()
+        for value in buf:
+            clipped = max(-1.0, min(1.0, value))
+            frames += int(clipped * 32000).to_bytes(2, "little", signed=True)
+        handle.writeframes(bytes(frames))
+    return str(path)
+
+
+def voice_track(voices: list[str], durations: list[float], out: str, workdir: Path,
+                leads: list[float] | None = None) -> None:
+    """Каждую реплику подгоняем точно под длину её кадра и склеиваем в одну дорожку.
+
+    leads — сколько тишины вставить перед репликой (бит перед разгадкой).
+    """
+    leads = leads or [0.0] * len(voices)
     args: list[str] = []
     for path in voices:
         args += ["-i", path]
     filters = []
     for i, dur in enumerate(durations):
+        delay = leads[i]
+        if delay > 0:
+            ms = int(round(delay * 1000))
+            filters.append(f"[{i}:a]adelay={ms}|{ms},apad,atrim=0:{dur:.3f},asetpts=N/SR/TB[a{i}]")
+            continue
         filters.append(f"[{i}:a]apad,atrim=0:{dur:.3f},asetpts=N/SR/TB[a{i}]")
     joined = "".join(f"[a{i}]" for i in range(len(voices)))
     filters.append(f"{joined}concat=n={len(voices)}:v=0:a=1[out]")
@@ -93,6 +164,7 @@ def final_mux(video: str, voice: str, out: str, workdir: Path, *,
               music: str | None = None,
               duration: float = 0.0,
               music_volume: float = 0.12,
+              sfx: str | None = None,
               fontsdir: str | None = None) -> None:
     args: list[str] = ["-i", video, "-i", voice]
     filter_parts: list[str] = []
@@ -103,6 +175,12 @@ def final_mux(video: str, voice: str, out: str, workdir: Path, *,
     if music:
         args += ["-stream_loop", "-1", "-i", music]
         music_index = next_index
+        next_index += 1
+
+    sfx_index = None
+    if sfx:
+        args += ["-i", sfx]
+        sfx_index = next_index
         next_index += 1
 
     timer_index = None
@@ -127,8 +205,8 @@ def final_mux(video: str, voice: str, out: str, workdir: Path, *,
             filter_parts.append(f"{video_chain}ass={ass_file}[v_subs]")
         video_chain = "[v_subs]"
 
-    audio_filter = "[1:a]volume=1.0[a_voice]"
-    filter_parts.append(audio_filter)
+    filter_parts.append("[1:a]volume=1.0[a_voice]")
+    mix_labels = ["[a_voice]"]
 
     if music_index is not None and duration > 0:
         fade_out = max(0.5, duration - 2.2)
@@ -136,9 +214,17 @@ def final_mux(video: str, voice: str, out: str, workdir: Path, *,
             f"[{music_index}:a]volume={music_volume},afade=t=in:st=0:d=0.8,"
             f"afade=t=out:st={fade_out:.2f}:d=2.2,atrim=0:{duration:.3f}[a_music]"
         )
-        filter_parts.append("[a_voice][a_music]amix=inputs=2:duration=first:normalize=0[a_out]")
-    else:
+        mix_labels.append("[a_music]")
+
+    if sfx_index is not None and duration > 0:
+        filter_parts.append(f"[{sfx_index}:a]volume=0.9,atrim=0:{duration:.3f}[a_sfx]")
+        mix_labels.append("[a_sfx]")
+
+    if len(mix_labels) == 1:
         filter_parts.append("[a_voice]anull[a_out]")
+    else:
+        joined = "".join(mix_labels)
+        filter_parts.append(f"{joined}amix=inputs={len(mix_labels)}:duration=first:normalize=0[a_out]")
 
     args += [
         "-filter_complex", ";".join(filter_parts),

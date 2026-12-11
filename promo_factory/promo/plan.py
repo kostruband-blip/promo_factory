@@ -1,6 +1,7 @@
 """Сценарий ролика: какие кадры, какие тексты, что читает голос."""
 from __future__ import annotations
 
+import hashlib
 import json
 import random
 from pathlib import Path
@@ -21,13 +22,18 @@ def templates(lang: str) -> dict:
 
 
 def _own_hook(cnt: dict, lang: str, seed: str) -> str:
-    """Хук из контента ресурса; список вариантов выбирается по seed (стабильно для задания)."""
-    hooks = (cnt.get("promo") or {}).get("hooks") or {}
+    """Хук из контента ресурса; список вариантов выбирается по seed (стабильно для задания).
+
+    Сначала берём «завязку» (promo.intrigue) — она держит интригу, потом обычные хуки.
+    """
+    promo = cnt.get("promo") or {}
+    hooks = promo.get("intrigue") or promo.get("hooks") or {}
     if not isinstance(hooks, dict):
         return ""
     raw = hooks.get(lang)
     if isinstance(raw, list) and raw:
-        return fonts.clean_text(random.Random(seed).choice(raw))
+        digest = hashlib.md5(seed.encode("utf-8")).hexdigest()
+        return fonts.clean_text(raw[int(digest[:8], 16) % len(raw)])
     if isinstance(raw, str):
         return fonts.clean_text(raw)
     return ""
@@ -71,14 +77,22 @@ def _answer_voice(correct: str, explain: str) -> str:
     return f"{correct}. {explain}" if correct else explain
 
 
+def _sentence(text: str) -> str:
+    """Аккуратно завершает фразу точкой, не ломая «?» и «!»."""
+    text = text.strip().rstrip(".")
+    if not text:
+        return ""
+    return text if text[-1] in "?!" else text + "."
+
+
 def _hook_voice(title: str, note: str) -> str:
     title, note = fonts.clean_text(title), fonts.clean_text(note)
     if not note:
-        return title
+        return _sentence(title)
     # не повторяем одно и то же дважды: «Загадка на пять секунд. Пять секунд.»
     if note.rstrip(".!").lower() in title.lower():
-        return title
-    return f"{title}. {note}."
+        return _sentence(title)
+    return f"{_sentence(title)} {_sentence(note)}"
 
 
 def cta_text(res: dict, cnt: dict, tpl: dict, lang: str) -> str:

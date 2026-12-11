@@ -220,8 +220,13 @@ def build(args: argparse.Namespace) -> int:
         print("   ! Голос недоступен: собрано без озвучки. На сервере Oracle будет настоящий голос.")
 
     durations, meta = schedule(scenes, voice_durations)
-    total = meta["total"]
-    print(f"2/6 Длительность ролика: {human(total)}")
+
+    # бит тишины перед разгадкой: экран уже показывает ответ, голос приходит на полсекунды позже
+    leads = [config.ANSWER_BEAT if s["kind"] == "answer" else 0.0 for s in scenes]
+    durations = [round(d + lead, 3) for d, lead in zip(durations, leads)]
+    total = sum(durations)
+    shorts_note = "в пределах Shorts" if total <= config.VIDEO_NOTICE else f"длиннее {config.VIDEO_NOTICE:.0f} с — см. подсказку ниже"
+    print(f"2/6 Длительность ролика: {human(total)} — {shorts_note}")
     if meta.get("warning"):
         print(f"   ! {meta['warning']}", file=sys.stderr)
 
@@ -246,13 +251,21 @@ def build(args: argparse.Namespace) -> int:
     video.concat_video(segments, "body.mp4", work)
 
     print("5/6 Голос, субтитры и полоска-таймер…")
-    video.voice_track([t["path"].name for t in word_tracks], durations, "voice.wav", work)
+    # режиссура звука: тиканье на таймере и мягкий сигнал в момент разгадки
+    reveal_at = next((sum(durations[:i]) for i, s in enumerate(scenes) if s["kind"] == "answer"), None)
+    sfx_path = video.sfx_track(work / "sfx.wav", total,
+                               timer=(meta["timer"]["start"] + sum(durations[:meta["timer"]["scene"]]),
+                                      meta["timer"]["start"] + sum(durations[:meta["timer"]["scene"]])
+                                      + meta["timer"]["len"]) if meta["timer"]["scene"] >= 0 else None,
+                               reveal=reveal_at)
+    video.voice_track([t["path"].name for t in word_tracks], durations, "voice.wav", work,
+                      leads=leads)
 
     offsets, cursor = [], 0.0
     for scene, duration, track in zip(scenes, durations, word_tracks):
         # на экране с призывом текст уже написан крупно — субтитры там только мешают
         words = [] if scene["kind"] == "cta" else track["words"]
-        offsets.append({"offset": cursor, "words": words})
+        offsets.append({"offset": cursor + leads[len(offsets)], "words": words})
         cursor += duration
     ass_path = subtitles.write_ass(offsets, work / "subs.ass")
 
@@ -279,6 +292,7 @@ def build(args: argparse.Namespace) -> int:
         timer_xy=(graphics.M, graphics.TIMER_Y),
         music=music.name if music else None,
         music_volume=0.12,
+        sfx=sfx_path,
         duration=total,
         fontsdir=fontsdir,
     )
