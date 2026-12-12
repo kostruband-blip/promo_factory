@@ -17,6 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Взять репозиторий
+        uses: actions/checkout@v4
+
       - name: Проверить ключи
         env:
           K1: ${{ secrets.GEMINI_API_KEY }}
