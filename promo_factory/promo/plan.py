@@ -95,20 +95,28 @@ def _hook_voice(title: str, note: str) -> str:
     return f"{_sentence(title)} {_sentence(note)}"
 
 
+def _with_app(text: str, res: dict, lang: str) -> str:
+    """Подставляет название продукта в призыв: «Ищите в поиске «{app}»»."""
+    app = content.pick_lang(res.get("title"), lang)
+    return text.replace("{app}", app)
+
+
 def cta_text(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
     own = content.pick_lang((cnt.get("promo") or {}).get("cta"), lang)
     if own:
-        return fonts.clean_text(own)
+        return _with_app(fonts.clean_text(own), res, lang)
     key = "cta_kids" if res.get("age") else "cta_adult"
-    return fonts.clean_text(tpl.get(key) or tpl.get("cta") or "Ссылка на экране!")
+    text = tpl.get(key) or tpl.get("cta") or "Ссылка на экране!"
+    return _with_app(fonts.clean_text(text), res, lang)
 
 
 def cta_voice(res: dict, cnt: dict, tpl: dict, lang: str) -> str:
     own = content.pick_lang((cnt.get("promo") or {}).get("cta_voice"), lang)
     if own:
-        return fonts.clean_text(own)
+        return _with_app(fonts.clean_text(own), res, lang)
     key = "cta_voice_kids" if res.get("age") else "cta_voice_adult"
-    return fonts.clean_text(tpl.get(key) or tpl.get("cta_voice") or "")
+    text = tpl.get(key) or tpl.get("cta_voice") or ""
+    return _with_app(fonts.clean_text(text), res, lang)
 
 
 def build_quiz_plan(res: dict, cnt: dict, task: dict, lang: str) -> list[dict]:
