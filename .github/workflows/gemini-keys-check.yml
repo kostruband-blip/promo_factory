@@ -1,7 +1,7 @@
 name: Проверка ключей Gemini (одноразово)
 
 # Временный workflow: проверяет ключи запросом списка моделей (генерацию не тратит).
-# Запускается сам при добавлении этого файла, после проверки удаляется.
+# Запускается сам при обновлении этого файла, после проверки удаляется.
 
 on:
   push:
@@ -29,27 +29,12 @@ jobs:
             if [ -z "$val" ]; then
               printf '| %s | — | 0 | нет секрета |\n' "$name" >> table.md
               echo "RESULT $name tail=- len=0 code=NO_SECRET"
-              return
+              return 0
             fi
             tail4=$(printf '%s' "$val" | tail -c 4)
             len=$(printf '%s' "$val" | wc -c | tr -d ' ')
-            code=$(curl -s -o body.json -w '%{http_code}' -m 20 \
-              -H "x-goog-api-key: $val" \
-              'https://generativelanguage.googleapis.com/v1beta/models' || echo 000)
-            note=$(python3 - <<'PY' 2>/dev/null || echo ''
-import json
-try:
-    d = json.load(open('body.json'))
-except Exception:
-    print('ответ не JSON')
-else:
-    if 'error' in d:
-        e = d['error']
-        print(str(e.get('status', '')) + ': ' + str(e.get('message', ''))[:90])
-    else:
-        print(str(len(d.get('models', []))) + ' моделей')
-PY
-)
+            code=$(curl -s -o body.json -w '%{http_code}' -m 20 -H "x-goog-api-key: $val" 'https://generativelanguage.googleapis.com/v1beta/models' || echo 000)
+            note=$(jq -r 'if .error then ((.error.status // "ERROR") + ": " + ((.error.message // "") | .[0:90])) else ((.models | length | tostring) + " моделей") end' body.json 2>/dev/null || echo "ответ не JSON")
             printf '| %s | …%s | %s | %s |\n' "$name" "$tail4" "$len" "$code" >> table.md
             echo "RESULT $name tail=…$tail4 len=$len code=$code note=$note"
           }
