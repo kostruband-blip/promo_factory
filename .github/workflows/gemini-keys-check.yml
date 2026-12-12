@@ -46,3 +46,11 @@ jobs:
 
           cat table.md >> "$GITHUB_STEP_SUMMARY"
           cat table.md
+
+      - name: Отдать результат артефактом
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-keys
+          path: table.md
+          retention-days: 1
